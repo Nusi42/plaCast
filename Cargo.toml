@@ -5,7 +5,7 @@ members = ["crates/gameart", "app/src-tauri"]
 # The version, once: every crate inherits it, the installer takes it from the
 # app's crate. scripts/release/version.ps1 writes it, check-version holds it.
 [workspace.package]
-version = "0.9.1-dev"
+version = "0.9.1"
 edition = "2021"
 license = "MIT"
 

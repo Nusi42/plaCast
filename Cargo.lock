@@ -885,7 +885,7 @@ dependencies = [
 
 [[package]]
 name = "gameart"
-version = "0.9.1-dev"
+version = "0.9.1"
 dependencies = [
  "log",
  "lz4_flex",
@@ -2137,7 +2137,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "placast"
-version = "0.9.1-dev"
+version = "0.9.1"
 dependencies = [
  "gameart",
  "rfd",
