@@ -14,6 +14,7 @@ mod install;
 mod library;
 mod math;
 mod mesh;
+mod names;
 mod objects;
 mod pack;
 mod read;
@@ -24,6 +25,7 @@ mod value;
 
 pub use install::{find_game, is_game};
 pub use library::Library;
+pub use names::{names, type_id};
 pub use pack::{Material, Pack, Part};
 pub use showcase::{showcase, Draw, Look, Showcase};
 pub use stage::{champion, champion_in, prefabs, scene};

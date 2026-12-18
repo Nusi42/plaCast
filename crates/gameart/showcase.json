@@ -6,97 +6,49 @@
     "build": "build",
     "exe": "Raid.exe"
   },
+  "_namesComment": "The client keeps the game data its server sends below Unity's data folder of the Windows user (LocalLow/<company>/<product>; the company is the first line of app.info beside the program, the product folder is any that holds `folder`, since its spelling may differ from app.info), one subfolder of `folder` per game version. The file is MessagePack for C#, LZ4 blocks (Lz4BlockArray); in it the texts of the player's language are a map whose key for a character's name is `key`, her type id, `keyEnd`. The type id is in her model's bundle name after `idMark`, or else is the bundle name's last part. Found by reading that file; its shape is the game's and may change with an update, in which case the list shows bundle names.",
+  "names": {
+    "folder": "static-data",
+    "key": "l10n:hero-type/name?id=",
+    "keyEnd": "#static",
+    "idMark": "_id"
+  },
   "scenePrefix": "HeroShowcase",
   "idleWord": "idle",
   "showcaseWord": "_hw",
-  "interruption": [
-    "_int",
-    "idleint"
-  ],
-  "notMove": [
-    "death",
-    "stun",
-    "hit",
-    "run",
-    "sleep",
-    "needreplace",
-    "transformation",
-    "summon"
-  ],
-  "notIdle": [
-    "aura",
-    "metamorph",
-    "transition",
-    "vfx"
-  ],
-  "notBody": [
-    "vfx",
-    "aura",
-    "_fx"
-  ],
+  "interruption": ["_int", "idleint"],
+  "notMove": ["death", "stun", "hit", "run", "sleep", "needreplace", "transformation", "summon"],
+  "notIdle": ["aura", "metamorph", "transition", "vfx"],
+  "notBody": ["vfx", "aura", "_fx"],
   "_fireComment": "A scene material with a fire word in its name, and no word of notFire, is a flame. The scenes hold no lamp for them (only four scenes hold a point light at all); the view lets a light of its own flicker there.",
-  "fire": [
-    "fire"
-  ],
-  "notFire": [
-    "dust"
-  ],
+  "fire": ["fire"],
+  "notFire": ["dust"],
   "_fallingComment": "A scene's snow, leaves, spores and fine dust: one mesh of small squares whose shader, Unlit/SimpleParticleSystem or its Sheet twin, moves every piece by itself. The mesh holds where a piece starts (uv2, and uv3.x for the depth) and its dice (uv3.y when, uv4.x how long, uv4.y how fast); a script on the same object, with these fields, hands the shader the rest. Angles are radians. A piece's speed runs from MaxSpeed at dice 0 to MinSpeed at 1. MaxStartSizeY counts only with StartSize3D.",
   "falling": {
-    "life": [
-      "MinLifetime",
-      "Lifetime"
-    ],
+    "life": ["MinLifetime", "Lifetime"],
     "spread": "BurstTime",
-    "speed": [
-      "MaxSpeed",
-      "MinSpeed"
-    ],
+    "speed": ["MaxSpeed", "MinSpeed"],
     "damp": "SpeedDamp",
     "way": "Force",
     "turns": "_useAngularMomentum",
-    "turn": [
-      "MinAngle",
-      "MaxAngle"
-    ],
+    "turn": ["MinAngle", "MaxAngle"],
     "swirls": "_noise",
-    "swirl": [
-      "NoiseScale",
-      "NoiseStrength"
-    ],
+    "swirl": ["NoiseScale", "NoiseStrength"],
     "ground": "GroundYPosition",
     "along": "_rotateToDirection",
     "fast": "SizeBySpeed",
     "twoSizes": "StartSize3D",
-    "size": [
-      "MaxStartSize",
-      "MaxStartSizeY"
-    ],
+    "size": ["MaxStartSize", "MaxStartSizeY"],
     "colors": "ColorOverLifetime"
   },
   "material": {
-    "baseMaps": [
-      "_MainTex",
-      "_BaseMap",
-      "_Albedo",
-      "_ReviveMainTex"
-    ],
-    "normalMaps": [
-      "_BumpMap",
-      "_ReviveBumpMap"
-    ],
-    "metalMaps": [
-      "_MetallicGlossMap",
-      "_ReviveMetallicGlossMap"
-    ],
+    "baseMaps": ["_MainTex", "_BaseMap", "_Albedo", "_ReviveMainTex"],
+    "normalMaps": ["_BumpMap", "_ReviveBumpMap"],
+    "metalMaps": ["_MetallicGlossMap", "_ReviveMetallicGlossMap"],
     "_solidComment": "A champion shader that can turn a part into light (the _Revive pictures): above one half of this number the part is solid and drawn as the body, if it has a base picture. So is one whose colour hides it at rest (alpha 0), a staff and a scythe: an animation shows it.",
     "solid": "_ReviveBlend",
     "lightMap": "_LightMap",
-    "bodyMarks": [
-      "_BumpMap",
-      "_MetallicGlossMap",
-      "_MatCap"
-    ],
+    "bodyMarks": ["_BumpMap", "_MetallicGlossMap", "_MatCap"],
     "color": "_Color",
     "tint": "_TintColor",
     "useLightMap": "_useLightmap",
@@ -119,11 +71,7 @@
       "strength": "_EmissionI",
       "first": "_FirstRange",
       "second": "_SecondRange",
-      "colors": [
-        "_StartColor",
-        "_MidleColor",
-        "_EndColor"
-      ]
+      "colors": ["_StartColor", "_MidleColor", "_EndColor"]
     },
     "cutoff": "_Cutoff",
     "fog": "_unityFog"
@@ -159,17 +107,8 @@
   "effects": {
     "Effects/Advanced/UVPannerRamp": {
       "look": "pan",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        "USEMAINTEX",
-        "USEMASK",
-        "USEFRESNEL",
-        "USEVTXCOLORA"
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": ["USEMAINTEX", "USEMASK", "USEFRESNEL", "USEVTXCOLORA"],
       "numbers": [
         "_MainTex",
         "_Mask",
@@ -178,34 +117,15 @@
         "_Tile",
         "_TintColor",
         "_FresnelRemap",
-        [
-          "_TScale",
-          "_Dissolve",
-          "_DissolveStep",
-          "_Intensity"
-        ],
-        [
-          "_AlphaIntensity"
-        ]
+        ["_TScale", "_Dissolve", "_DissolveStep", "_Intensity"],
+        ["_AlphaIntensity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/UVPannerRampDynamic": {
       "look": "pan",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        true,
-        true,
-        true,
-        false
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": [true, true, true, false],
       "numbers": [
         "_MainTex",
         "_Mask",
@@ -214,31 +134,15 @@
         "_Tile",
         "_TintColor",
         "_FresnelRemap",
-        [
-          "_TScale",
-          "_Dissolve",
-          "_DissolveStep",
-          "_Intensity"
-        ],
-        [
-          0.5
-        ]
+        ["_TScale", "_Dissolve", "_DissolveStep", "_Intensity"],
+        [0.5]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Trails/TrailCorrosion": {
       "look": "burn",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        "USEFRESNEL"
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": ["USEFRESNEL"],
       "numbers": [
         "_Mask",
         "_TransformR",
@@ -246,881 +150,362 @@
         "_TransformB",
         "_Remap",
         "_FresnelRemap",
-        [
-          "_Warp",
-          "_Move",
-          "_Tiling",
-          "_MaskAdd"
-        ],
-        [
-          "_MaskStrenght",
-          "_RampSelection",
-          "_GVertexColorMultiply",
-          "_Intensity"
-        ],
-        [
-          "_Dissolve",
-          "_DissolveStep",
-          "_Alpha",
-          "_Speed"
-        ],
-        [
-          "_WaveSpeed",
-          "_WaveLenght",
-          "_WaveStrenght"
-        ]
+        ["_Warp", "_Move", "_Tiling", "_MaskAdd"],
+        ["_MaskStrenght", "_RampSelection", "_GVertexColorMultiply", "_Intensity"],
+        ["_Dissolve", "_DissolveStep", "_Alpha", "_Speed"],
+        ["_WaveSpeed", "_WaveLenght", "_WaveStrenght"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/TrailPannerTresholdRamp": {
       "look": "edge",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        "USEFRESNEL"
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": ["USEFRESNEL"],
       "numbers": [
         "_MainTex",
         "_Mask",
         "_Ramp",
         "_FresnelRemap",
-        [
-          "_Remap",
-          "_Step",
-          "_Move",
-          "_PanSpeed"
-        ],
-        [
-          "_BlendingFactor"
-        ]
+        ["_Remap", "_Step", "_Move", "_PanSpeed"],
+        ["_BlendingFactor"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/LightingVertexColor": {
       "look": "bolt",
-      "maps": [
-        "_MainTex",
-        "_Ramp"
-      ],
-      "on": [
-        "USEAUTOPAN"
-      ],
+      "maps": ["_MainTex", "_Ramp"],
+      "on": ["USEAUTOPAN"],
       "numbers": [
         "_MainTex",
         "_Ramp",
-        [
-          "_Treshold",
-          "_PanSpeed",
-          "_Slider",
-          "_BlendingFactor"
-        ],
-        [
-          "_Move",
-          "_MoveSpeed",
-          "_Delay"
-        ]
+        ["_Treshold", "_PanSpeed", "_Slider", "_BlendingFactor"],
+        ["_Move", "_MoveSpeed", "_Delay"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Basic/VertexColor": {
       "look": "plain",
       "maps": [],
       "on": [],
-      "numbers": [
-        [
-          1,
-          1
-        ],
-        "_Color",
-        [
-          "_cMultiplier",
-          1
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": [[1, 1], "_Color", ["_cMultiplier", 1]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Effects/Basic/ColoredTex": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Opacity",
-          "_Alpha"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Opacity", "_Alpha"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Legacy Shaders/Particles/Additive": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_TintColor",
-        [
-          2,
-          1
-        ]
-      ],
-      "blend": [
-        5,
-        1
-      ]
+      "numbers": ["_MainTex", "_TintColor", [2, 1]],
+      "blend": [5, 1]
     },
     "Legacy Shaders/Particles/Alpha Blended Premultiply": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          1,
-          1,
-          1,
-          1
-        ],
-        [
-          1,
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", [1, 1, 1, 1], [1, 1, 1]],
+      "blend": [1, 10]
     },
     "Unlit/SimpleParticleSystem": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "numbers": ["_MainTex", "_Color", [1, 1], [1, 1]],
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Unlit/SimpleParticleSystemSheet": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          1,
-          1
-        ],
-        [
-          "_TileX",
-          "_TileY"
-        ]
-      ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "numbers": ["_MainTex", "_Color", [1, 1], ["_TileX", "_TileY"]],
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Mobile/Particles/Additive": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          1,
-          1,
-          1,
-          1
-        ],
-        [
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        5,
-        1
-      ]
+      "numbers": ["_MainTex", [1, 1, 1, 1], [1, 1]],
+      "blend": [5, 1]
     },
     "Mobile/Particles/Alpha Blended": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          1,
-          1,
-          1,
-          1
-        ],
-        [
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", [1, 1, 1, 1], [1, 1]],
+      "blend": [5, 10]
     },
     "Particles/Alpha Blended Premultiply Color": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_TintColor",
-        [
-          1,
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", "_TintColor", [1, 1, 1]],
+      "blend": [1, 10]
     },
     "Plarium/Effects/BlendAdd/Particles/Static": {
       "look": "strip",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_RampSrc",
-        [
-          "_GradientNumber",
-          "_Amount"
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", "_RampSrc", ["_GradientNumber", "_Amount"]],
+      "blend": [1, 10]
     },
     "Plarium/Effects/BlendAdd/Ramp/Static": {
       "look": "fade",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
-      "on": [
-        "USEALPHA"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
+      "on": ["USEALPHA"],
       "numbers": [
         "_MainTex",
-        [
-          "_Opacity",
-          "_GradientSelector",
-          "_GradientOffset",
-          "_Multiplier"
-        ],
-        [
-          "_BlendingFactor"
-        ]
+        ["_Opacity", "_GradientSelector", "_GradientOffset", "_Multiplier"],
+        ["_BlendingFactor"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/UVPannerTint": {
       "look": "tinted",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Pan",
         "_Tile",
         "_TintColor",
-        [
-          "_TScale",
-          "_Intensity",
-          "_AlphaIntensity",
-          "_VertexColor"
-        ]
+        ["_TScale", "_Intensity", "_AlphaIntensity", "_VertexColor"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Basic/RampTex": {
       "look": "heat",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_StartColor",
         "_MiddleColor",
         "_EndColor",
-        [
-          "_Position01",
-          "_Blend01_L",
-          "_Blend01_R",
-          "_AlphaOnColor"
-        ],
-        [
-          "_Position02",
-          "_Blend02_L",
-          "_Blend02_R"
-        ],
-        [
-          "_Alpha",
-          "_Opacity"
-        ]
+        ["_Position01", "_Blend01_L", "_Blend01_R", "_AlphaOnColor"],
+        ["_Position02", "_Blend02_L", "_Blend02_R"],
+        ["_Alpha", "_Opacity"]
       ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/Wyrm/Steam": {
       "look": "steam",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Light",
-        [
-          "_U",
-          "_V",
-          "_Hight",
-          "_Boarder"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_Light", ["_U", "_V", "_Hight", "_Boarder"]],
+      "blend": [5, 10]
     },
     "Shader Forge/RampParticleTreshhold": {
       "look": "ash",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          "_ColorPower",
-          "_Step"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", ["_ColorPower", "_Step"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/ExplosionCommon": {
       "look": "puff",
-      "maps": [
-        "_MainTex",
-        "_MaskTex",
-        "_ColorRamp"
-      ],
+      "maps": ["_MainTex", "_MaskTex", "_ColorRamp"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_MaskTex",
         "_ColorRamp",
         "_RGBusing",
-        [
-          "_Intensity",
-          "_iMin",
-          "_iMax",
-          "_FireOpacity"
-        ]
+        ["_Intensity", "_iMin", "_iMax", "_FireOpacity"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/ContinuousDMG/TreshHoldAnimation": {
       "look": "ebb",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
       "numbers": [
         "_MainTex",
-        [
-          "_GrStep",
-          "_GrBottom",
-          "_GrUpper",
-          "_TrStep"
-        ],
-        [
-          "_GradientSelection"
-        ]
+        ["_GrStep", "_GrBottom", "_GrUpper", "_TrStep"],
+        ["_GradientSelection"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Legacy Shaders/Particles/Additive (Soft)": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          1,
-          1,
-          1,
-          1
-        ],
-        [
-          1,
-          1,
-          0,
-          1
-        ]
-      ],
-      "blend": [
-        1,
-        6
-      ]
+      "numbers": ["_MainTex", [1, 1, 1, 1], [1, 1, 0, 1]],
+      "blend": [1, 6]
     },
     "Particles/ColoredTex-dither": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Opacity",
-          "_Alpha"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Opacity", "_Alpha"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/FireRamp": {
       "look": "flame",
-      "maps": [
-        "_MainTex",
-        "_RampTex"
-      ],
+      "maps": ["_MainTex", "_RampTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_RampTex",
         "_RampAmountNumberRotationSpeed",
-        [
-          "_AlphaFactor",
-          "_Blending"
-        ]
+        ["_AlphaFactor", "_Blending"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/Locations/ColorAnimWithVertexMask": {
       "look": "throb",
       "maps": [],
       "on": [],
-      "numbers": [
-        "_Color",
-        [
-          "_Speed"
-        ]
-      ],
-      "blend": [
-        1,
-        1
-      ]
+      "numbers": ["_Color", ["_Speed"]],
+      "blend": [1, 1]
     },
     "Plarium/HeroBackground/DustElves": {
       "look": "dust",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Color",
-        [
-          "_BaseInt",
-          "_G_Int",
-          "_B_Int"
-        ],
+        ["_BaseInt", "_G_Int", "_B_Int"],
         "RG_panner",
         "_MaskPanner",
-        [
-          "_Speed",
-          "_MaskSpeed"
-        ]
+        ["_Speed", "_MaskSpeed"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/Lightshafts": {
       "look": "shaft",
-      "maps": [
-        "_MainTex",
-        "_MaskTex"
-      ],
-      "on": [
-        false
-      ],
+      "maps": ["_MainTex", "_MaskTex"],
+      "on": [false],
       "numbers": [
         "_MainTex",
         "_MaskTex",
         "_SecondColor",
         "_TileRxRyGxGy",
         "_PanerRxRyGxGy",
-        [
-          "_Opacity",
-          "_Intensity",
-          "_MaskOffset"
-        ]
+        ["_Opacity", "_Intensity", "_MaskOffset"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/Wyrm/SteamFLow": {
       "look": "flow",
-      "maps": [
-        "_MainTex",
-        "_Ramp"
-      ],
+      "maps": ["_MainTex", "_Ramp"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Ramp",
-        [
-          "_MaskIn",
-          "_MaskOut",
-          "_Boarder",
-          "_GradientMultiplier"
-        ],
-        [
-          "_GradientOffset",
-          "_Offset",
-          "_Speed"
-        ]
+        ["_MaskIn", "_MaskOut", "_Boarder", "_GradientMultiplier"],
+        ["_GradientOffset", "_Offset", "_Speed"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/Smoke": {
       "look": "mist",
-      "maps": [
-        "_MainTex",
-        "_Msk",
-        "_Noise"
-      ],
+      "maps": ["_MainTex", "_Msk", "_Noise"],
       "on": [],
       "numbers": [
         "_Color",
         "_ShadowColor",
         "_PannerNoice",
         "_Scales",
-        [
-          "_op",
-          "_om",
-          "_cc",
-          "_sh"
-        ]
+        ["_op", "_om", "_cc", "_sh"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/HeroBackground/Smoke": {
       "look": "wisp",
-      "maps": [
-        "_TexAsset",
-        "_MatCapFresnel"
-      ],
+      "maps": ["_TexAsset", "_MatCapFresnel"],
       "on": [],
       "numbers": [
         "_TexAsset",
         "_MatCapFresnel",
         "_Color",
-        [
-          "_R_Int",
-          "_DistInt",
-          "_Visibility"
-        ],
-        [
-          "_FresnelInt",
-          "_R_Chan_Int"
-        ]
+        ["_R_Int", "_DistInt", "_Visibility"],
+        ["_FresnelInt", "_R_Chan_Int"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Environment/Dust": {
       "look": "drift",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Opacity",
-          "_Alpha",
-          "_t"
-        ],
-        [
-          "_PanX",
-          "_PanY"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Opacity", "_Alpha", "_t"], ["_PanX", "_PanY"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/DefPlus/Trail": {
       "look": "lava",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          "_Opacity",
-          "_Speed",
-          "_GradientSelection"
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", ["_Opacity", "_Speed", "_GradientSelection"]],
+      "blend": [1, 10]
     },
     "Plarium/Environment/HSSylvanWatchers_Sparks": {
       "look": "glint",
-      "maps": [
-        "_Mask",
-        "_Noise",
-        "_Ramp"
-      ],
+      "maps": ["_Mask", "_Noise", "_Ramp"],
       "on": [],
-      "numbers": [
-        "_Ramp",
-        "_NoiseTileOffset",
-        "_MaskTileOffset",
-        [
-          "_Intensity",
-          "_Alpha"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_Ramp", "_NoiseTileOffset", "_MaskTileOffset", ["_Intensity", "_Alpha"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Environment/Candles": {
       "look": "wick",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Intensity"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Intensity"]],
+      "blend": [5, 10]
     },
     "Plarium/Environment/LavaLight": {
       "look": "glyph",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_node_3672"
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", "_Color", ["_node_3672"]],
+      "blend": [1, 10]
     },
     "Plarium/Environment/Clouds": {
       "look": "cloud",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_TransformR",
         "_TransformG",
         "_TransformB",
         "_Color",
-        [
-          "_Speed",
-          "_Distortion",
-          "_MaskOffset",
-          "_Step"
-        ],
-        [
-          "_Intensity",
-          "_Alpha"
-        ]
+        ["_Speed", "_Distortion", "_MaskOffset", "_Step"],
+        ["_Intensity", "_Alpha"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "PBRDissolve": {
       "look": "kindle",
-      "maps": [
-        "_BaseColor",
-        "_Texture",
-        "_Ramping",
-        "_NormalMap"
-      ],
+      "maps": ["_BaseColor", "_Texture", "_Ramping", "_NormalMap"],
       "on": [],
       "numbers": [
         "_BaseColor",
         "_Texture",
-        [
-          "_Dissolve",
-          "_DissolveStep",
-          "_GradientSelection"
-        ],
-        [
-          "_Scale",
-          "_Offset",
-          "_Power",
-          "_FresnelOpacity"
-        ],
+        ["_Dissolve", "_DissolveStep", "_GradientSelection"],
+        ["_Scale", "_Offset", "_Power", "_FresnelOpacity"],
         "_FresnelColor"
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Environment/EnvironmentWater": {
       "look": "ice",
-      "maps": [
-        "_MainTex",
-        "_LightMap"
-      ],
+      "maps": ["_MainTex", "_LightMap"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_LightMap",
         "_Color",
-        [
-          "_lmHotspots",
-          "_lmShadows",
-          "_ReflectionStrength",
-          "_FrenelStrength"
-        ]
+        ["_lmHotspots", "_lmShadows", "_ReflectionStrength", "_FrenelStrength"]
       ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/WavesCorrosion": {
       "look": "tide",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp",
-        "_Normal"
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp", "_Normal"],
       "on": [],
       "numbers": [
         "_TransformR",
@@ -1129,110 +514,45 @@
         "_Mask",
         "_Remap",
         "_Color",
-        [
-          "_Speed",
-          "_Distortion",
-          "_MaskOffset",
-          "_Border"
-        ],
-        [
-          "_Tiling",
-          "_PS",
-          "_Move",
-          "_MaskSpeed"
-        ],
-        [
-          "_RampSelection",
-          "_IOR",
-          "_CubeMapLerp",
-          "_Add"
-        ],
-        [
-          "_Intensity",
-          "_Step",
-          "_Alpha"
-        ]
+        ["_Speed", "_Distortion", "_MaskOffset", "_Border"],
+        ["_Tiling", "_PS", "_Move", "_MaskSpeed"],
+        ["_RampSelection", "_IOR", "_CubeMapLerp", "_Add"],
+        ["_Intensity", "_Step", "_Alpha"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/LightningCommon": {
       "look": "arc",
-      "maps": [
-        "_AdditionalTex",
-        "_MainTex"
-      ],
+      "maps": ["_AdditionalTex", "_MainTex"],
       "on": [],
       "numbers": [
         "_AdditionalTex",
         "_MainTex",
         "_Color",
-        [
-          "_BaseSpeed",
-          "_SpeedU",
-          "_SpeedOfDistortingU",
-          "_SpeedOfDistortingV"
-        ],
-        [
-          "_FadingByEdges",
-          "_Masking",
-          "_Dissolving",
-          "_StrengthOfDistorting"
-        ],
-        [
-          "_UsingMask",
-          "_UsingRemappingandFading",
-          "_Intensity",
-          "_Opacity"
-        ]
+        ["_BaseSpeed", "_SpeedU", "_SpeedOfDistortingU", "_SpeedOfDistortingV"],
+        ["_FadingByEdges", "_Masking", "_Dissolving", "_StrengthOfDistorting"],
+        ["_UsingMask", "_UsingRemappingandFading", "_Intensity", "_Opacity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/DistortionAndVertexNoise": {
       "look": "jolt",
-      "maps": [
-        "_MaskTex",
-        "_MainTex"
-      ],
+      "maps": ["_MaskTex", "_MainTex"],
       "on": [],
       "numbers": [
         "_MaskTex",
         "_MainTex",
         "_Color",
         "_DistortionSpeed",
-        [
-          "_DissolveAmount",
-          "_DistortionAmount",
-          "_Intensity",
-          "_Speed"
-        ],
-        [
-          "_TimeSpeedMask"
-        ]
+        ["_DissolveAmount", "_DistortionAmount", "_Intensity", "_Speed"],
+        ["_TimeSpeedMask"]
       ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Effects/Advanced/UVPannerRampB": {
       "look": "pan",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        "USEMAINTEX",
-        "USEMASK",
-        "USEFRESNEL",
-        false
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": ["USEMAINTEX", "USEMASK", "USEFRESNEL", false],
       "numbers": [
         "_MainTex",
         "_Mask",
@@ -1241,36 +561,15 @@
         "_Tile",
         "_TintColor",
         "_FresnelRemap",
-        [
-          "_TScale",
-          "_Dissolve",
-          "_DissolveStep",
-          "_Intensity"
-        ],
-        [
-          "_AlphaIntensity",
-          1,
-          "_Use_UV2"
-        ]
+        ["_TScale", "_Dissolve", "_DissolveStep", "_Intensity"],
+        ["_AlphaIntensity", 1, "_Use_UV2"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/UVPannerRampNoiseVO": {
       "look": "pan",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
-      "on": [
-        "USEMAINTEX",
-        "USEMASK",
-        "USEFRESNEL",
-        false
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
+      "on": ["USEMAINTEX", "USEMASK", "USEFRESNEL", false],
       "numbers": [
         "_MainTex",
         "_Mask",
@@ -1279,30 +578,14 @@
         "_Tile",
         "_TintColor",
         "_FresnelRemap",
-        [
-          "_TScale",
-          "_Dissolve",
-          "_DissolveStep",
-          "_Intensity"
-        ],
-        [
-          "_AlphaIntensity"
-        ]
+        ["_TScale", "_Dissolve", "_DissolveStep", "_Intensity"],
+        ["_AlphaIntensity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/VFXShader": {
       "look": "prism",
-      "maps": [
-        "_ChannelTex",
-        "_GradientTex",
-        "_MatCap",
-        "_MainTex",
-        "_BumpMap"
-      ],
+      "maps": ["_ChannelTex", "_GradientTex", "_MatCap", "_MainTex", "_BumpMap"],
       "on": [],
       "numbers": [
         "_Color",
@@ -1315,112 +598,41 @@
         "_bSpeed",
         "_MainTex",
         "_ChannelTex",
-        [
-          "_REnable",
-          "_GEnable",
-          "_BEnable",
-          "_useRGB"
-        ],
-        [
-          "_RSwitch",
-          "_GSwitch",
-          "_BSwitch",
-          "_UseMatCap"
-        ],
-        [
-          "_uv1TexR",
-          "_uv1TexG",
-          "_uv1TexB",
-          "_timeMult"
-        ],
-        [
-          "_redOpacity",
-          "_greenOpacity",
-          "_blueOpacity",
-          "_Grad"
-        ],
-        [
-          "_rGrad",
-          "_gGrad",
-          "_bGrad",
-          "_gradientNumber"
-        ],
-        [
-          "_gradientNumberR",
-          "_gradientNumberG",
-          "_gradientNumberB",
-          "_vertexColor"
-        ],
-        [
-          "_multAlphaR",
-          "_multAlphaG",
-          "_multAlphaB",
-          "_vertexColorMask"
-        ],
-        [
-          "_rgbPanX",
-          "_rgbPanY",
-          "_RGBPanner"
-        ]
+        ["_REnable", "_GEnable", "_BEnable", "_useRGB"],
+        ["_RSwitch", "_GSwitch", "_BSwitch", "_UseMatCap"],
+        ["_uv1TexR", "_uv1TexG", "_uv1TexB", "_timeMult"],
+        ["_redOpacity", "_greenOpacity", "_blueOpacity", "_Grad"],
+        ["_rGrad", "_gGrad", "_bGrad", "_gradientNumber"],
+        ["_gradientNumberR", "_gradientNumberG", "_gradientNumberB", "_vertexColor"],
+        ["_multAlphaR", "_multAlphaG", "_multAlphaB", "_vertexColorMask"],
+        ["_rgbPanX", "_rgbPanY", "_RGBPanner"]
       ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Effects/Basic/VertexColorFalloff": {
       "look": "halo",
       "maps": [],
       "on": [],
-      "numbers": [
-        "_Color",
-        [
-          "_FalloffPower"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_Color", ["_FalloffPower"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/uvPanner_Mask_Matcap": {
       "look": "shaft",
-      "maps": [
-        "_MainTex",
-        "_MaskTex"
-      ],
-      "on": [
-        "MATCAP"
-      ],
+      "maps": ["_MainTex", "_MaskTex"],
+      "on": ["MATCAP"],
       "numbers": [
         "_MainTex",
         "_MaskTex",
         "_SecondColor",
         "_TileRxRyGxGy",
-        [
-          0,
-          1.5,
-          0,
-          1
-        ],
-        [
-          "_Opacity",
-          "_Intensity",
-          "_MaskOffset"
-        ]
+        [0, 1.5, 0, 1],
+        ["_Opacity", "_Intensity", "_MaskOffset"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Effects/Advanced/UVPannerCorrosionMaskRampVTXClr": {
       "look": "molten",
-      "maps": [
-        "_MainTex",
-        "_Mask",
-        "_Ramp"
-      ],
+      "maps": ["_MainTex", "_Mask", "_Ramp"],
       "on": [],
       "numbers": [
         "_TransformR",
@@ -1428,535 +640,220 @@
         "_TransformB",
         "_Mask",
         "_Color",
-        [
-          "_Speed",
-          "_Distortion",
-          "_MaskOffset",
-          "_MaskStrenght"
-        ],
-        [
-          "_Step1",
-          "_Step2",
-          "_RampSelection",
-          "_Intensity"
-        ],
-        [
-          "_Alpha"
-        ]
+        ["_Speed", "_Distortion", "_MaskOffset", "_MaskStrenght"],
+        ["_Step1", "_Step2", "_RampSelection", "_Intensity"],
+        ["_Alpha"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Shader Forge/Decals": {
       "look": "decal",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          "_Glow",
-          "_Dissolve",
-          "_DissolveStep",
-          "_RampSelector"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", ["_Glow", "_Dissolve", "_DissolveStep", "_RampSelector"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/DefPlus/Shield": {
       "look": "shield",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          "_Speed",
-          "_RampSelector",
-          "_Opacity",
-          "_Glow"
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", ["_Speed", "_RampSelector", "_Opacity", "_Glow"]],
+      "blend": [1, 10]
     },
     "Plarium/Effects/Common/PannerWithGlow": {
       "look": "twinkle",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_BaseColor",
         "_GlowColor",
-        [
-          "_Tile",
-          "_Speed",
-          "_Offset"
-        ],
-        [
-          "_BaseIntensity",
-          "_GlowIntensity"
-        ]
+        ["_Tile", "_Speed", "_Offset"],
+        ["_BaseIntensity", "_GlowIntensity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/ContinuousDMG/Skull": {
       "look": "skull",
-      "maps": [
-        "_MainTex",
-        "_RampSrc",
-        "_Normal"
-      ],
+      "maps": ["_MainTex", "_RampSrc", "_Normal"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Normal",
         "_TintColor",
-        [
-          "_Speed",
-          "_OpacityOut",
-          "_Step",
-          "_Glow"
-        ],
-        [
-          "_RampSelector"
-        ]
+        ["_Speed", "_OpacityOut", "_Step", "_Glow"],
+        ["_RampSelector"]
       ],
-      "blend": [
-        1,
-        0
-      ]
+      "blend": [1, 0]
     },
     "Plarium/Effects/AlphaBlendedRamp": {
       "look": "tinge",
-      "maps": [
-        "_MainTex",
-        "_Ramp"
-      ],
+      "maps": ["_MainTex", "_Ramp"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Ramp",
-        [
-          "_Opacity",
-          "_Intensity"
-        ]
-      ],
-      "blend": [
-        1,
-        10
-      ]
+      "numbers": ["_MainTex", "_Ramp", ["_Opacity", "_Intensity"]],
+      "blend": [1, 10]
     },
     "Plarium/Effects/RefractionWaterBubbles": {
       "look": "bubble",
-      "maps": [
-        "_MainTex",
-        "_Normal"
-      ],
+      "maps": ["_MainTex", "_Normal"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_IOR",
-          "_Intensity"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_Color", ["_IOR", "_Intensity"]],
+      "blend": [5, 10]
     },
     "Legacy Shaders/Particles/Alpha Blended": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_TintColor",
-        [
-          2,
-          1
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_TintColor", [2, 1]],
+      "blend": [5, 10]
     },
     "Particles/Standard Unlit": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "numbers": ["_MainTex", "_Color", [1, 1]],
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Unlit/BatWing": {
       "look": "plain",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        [
-          1,
-          1,
-          1,
-          1
-        ],
-        [
-          1,
-          1
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", [1, 1, 1, 1], [1, 1]],
+      "blend": [5, 10]
     },
     "Effects/Basic/BillboardZbyUVPivots": {
       "look": "wick",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Intensity"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Intensity"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Plarium/Effects/Sts_BurnSmoke": {
       "look": "soot",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_TintColor"
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_TintColor"],
+      "blend": [5, 10]
     },
     "Effects/Advanced/TresholdMatCap": {
       "look": "drip",
-      "maps": [
-        "_Normal",
-        "MatCap"
-      ],
+      "maps": ["_Normal", "MatCap"],
       "on": [],
       "numbers": [
         "_Normal",
         "_EmisColor",
-        [
-          "_Speed",
-          "_Mask",
-          "_WPScale",
-          "_WPOffset"
-        ],
-        [
-          "_Step",
-          "_Power",
-          "_ColorIntensity",
-          "_Emissive"
-        ]
+        ["_Speed", "_Mask", "_WPScale", "_WPOffset"],
+        ["_Step", "_Power", "_ColorIntensity", "_Emissive"]
       ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Plarium/Effects/Blood/BloodParticles": {
       "look": "blood",
-      "maps": [
-        "_Normal",
-        "MatCap"
-      ],
+      "maps": ["_Normal", "MatCap"],
       "on": [],
-      "numbers": [
-        "_Normal",
-        [
-          "_Speed",
-          "_Mask",
-          "_Step",
-          "_Power"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_Normal", ["_Speed", "_Mask", "_Step", "_Power"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/Wyrm/FlowMap": {
       "look": "eddy",
-      "maps": [
-        "_MainTex",
-        "_FlowMap",
-        "_Paddle",
-        "_Ramp"
-      ],
+      "maps": ["_MainTex", "_FlowMap", "_Paddle", "_Ramp"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_FlowMap",
         "_Ramp",
         "_PaddleColor",
-        [
-          "_Speed",
-          "_Power",
-          "_Dissolve",
-          "_ShadingStep"
-        ],
-        [
-          "_Step"
-        ]
+        ["_Speed", "_Power", "_Dissolve", "_ShadingStep"],
+        ["_Step"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Effects/Particle/HeightMaskParticle": {
       "look": "rise",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_Height",
-          "_HeightFalloff",
-          "_Opacity"
-        ]
-      ],
-      "blend": [
-        "HARDWARE_BlendSrc",
-        "HARDWARE_BlendDst"
-      ]
+      "numbers": ["_MainTex", "_Color", ["_Height", "_HeightFalloff", "_Opacity"]],
+      "blend": ["HARDWARE_BlendSrc", "HARDWARE_BlendDst"]
     },
     "Effects/Particle/ParticleSystemHeight": {
       "look": "steam",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_Color",
-        [
-          "_U",
-          "_V",
-          "_Height",
-          "_HeightFalloff"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MainTex", "_Color", ["_U", "_V", "_Height", "_HeightFalloff"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/BlendAdd/Ramp/MatCapDynamic": {
       "look": "orb",
-      "maps": [
-        "_MainTex",
-        "_RampSrc",
-        "_NormalMap"
-      ],
+      "maps": ["_MainTex", "_RampSrc", "_NormalMap"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_NormalMap",
-        [
-          "_Speed",
-          "_Step",
-          "_Mask",
-          "_Opacity"
-        ],
-        [
-          "_RampSelector"
-        ]
+        ["_Speed", "_Step", "_Mask", "_Opacity"],
+        ["_RampSelector"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/SteamFlowDynamic": {
       "look": "fume",
-      "maps": [
-        "_MainTex",
-        "_Ramp"
-      ],
+      "maps": ["_MainTex", "_Ramp"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Ramp",
         "_FresnelRemap",
-        [
-          "_Speed",
-          "_Offset",
-          "_GradientOffset",
-          "_GradientMultiplier"
-        ],
-        [
-          "_MaskIn",
-          "_MaskOut",
-          "_Border"
-        ]
+        ["_Speed", "_Offset", "_GradientOffset", "_GradientMultiplier"],
+        ["_MaskIn", "_MaskOut", "_Border"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/DissolveBy/DissolveByUV": {
       "look": "bark",
-      "maps": [
-        "_MainTex",
-        "_EdgeTex"
-      ],
+      "maps": ["_MainTex", "_EdgeTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_EdgeTex",
         "_Color2",
         "_EdgeColor",
-        [
-          "_Dissolve",
-          "_WidthEdge",
-          "_Opacity"
-        ]
+        ["_Dissolve", "_WidthEdge", "_Opacity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/FlameCommon": {
       "look": "blaze",
-      "maps": [
-        "_MainTex",
-        "_MaskTex",
-        "_ColorRamp"
-      ],
+      "maps": ["_MainTex", "_MaskTex", "_ColorRamp"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_MaskTex",
         "_ColorRamp",
         "_RGBusing",
-        [
-          "_TiledX",
-          "_TiledY",
-          "_Speed",
-          "_Opacity"
-        ],
-        [
-          "_iMax",
-          "_Intensity",
-          "_FireOpacity"
-        ]
+        ["_TiledX", "_TiledY", "_Speed", "_Opacity"],
+        ["_iMax", "_Intensity", "_FireOpacity"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/DefPlus/DefNTurns_Rays": {
       "look": "rays",
-      "maps": [
-        "_MainTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_RampSrc"],
       "on": [],
       "numbers": [
-        [
-          "_Rays_USacale",
-          "_Rays_VScale",
-          "_Speed",
-          "_Dissolve"
-        ],
-        [
-          "_Intencity",
-          "_RampSelector",
-          "_BlendingFactor",
-          "_Opacity"
-        ]
+        ["_Rays_USacale", "_Rays_VScale", "_Speed", "_Dissolve"],
+        ["_Intencity", "_RampSelector", "_BlendingFactor", "_Opacity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/GhostFox": {
       "look": "ghost",
-      "maps": [
-        "_MatCap",
-        "_Normal",
-        "_MaskDissolve"
-      ],
+      "maps": ["_MatCap", "_Normal", "_MaskDissolve"],
       "on": [],
-      "numbers": [
-        "_Color",
-        [
-          "_Dissolve",
-          "_Height",
-          "_HeightFalloff",
-          "_VertColValue"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_Color", ["_Dissolve", "_Height", "_HeightFalloff", "_VertColValue"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/Fire/Dragon_Breath": {
       "look": "breath",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
@@ -1965,447 +862,188 @@
         "_MiddleColor",
         "_EndColor",
         "_GradientColor",
-        [
-          "_Position01",
-          "_Blend01_L",
-          "_Blend01_R",
-          "_Glow"
-        ],
-        [
-          "_Position02",
-          "_Blend02_L",
-          "_Blend02_R",
-          "_Blending"
-        ],
-        [
-          "_MaskIn",
-          "_MaskOut",
-          "_Boarder",
-          "_AlphaFactor"
-        ],
-        [
-          "_Gradient",
-          "_Gradientboarder"
-        ]
+        ["_Position01", "_Blend01_L", "_Blend01_R", "_Glow"],
+        ["_Position02", "_Blend02_L", "_Blend02_R", "_Blending"],
+        ["_MaskIn", "_MaskOut", "_Boarder", "_AlphaFactor"],
+        ["_Gradient", "_Gradientboarder"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "SimpleExplosion_Flipbbok": {
       "look": "flash",
-      "maps": [
-        "MainTex"
-      ],
+      "maps": ["MainTex"],
       "on": [],
-      "numbers": [
-        "_TintColor",
-        [
-          "_Intensity",
-          "_Opacity"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_TintColor", ["_Intensity", "_Opacity"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/ScreamWaveRefraction": {
       "look": "ring",
-      "maps": [
-        "_MainTex",
-        "_Normal"
-      ],
+      "maps": ["_MainTex", "_Normal"],
       "on": [],
-      "numbers": [
-        "_UV",
-        "_Color",
-        [
-          "_IOR",
-          "_FadeIn",
-          "_FadeOut",
-          "_Step"
-        ],
-        [
-          "_Offset"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_UV", "_Color", ["_IOR", "_FadeIn", "_FadeOut", "_Step"], ["_Offset"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/DefPlus/TrailMove": {
       "look": "flare",
-      "maps": [
-        "_MainTex",
-        "_MaskTex",
-        "_RampSrc"
-      ],
+      "maps": ["_MainTex", "_MaskTex", "_RampSrc"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_MaskTex",
-        [
-          "_MaskMove",
-          "_Speed",
-          "_Opacity",
-          "_GradientSelection"
-        ]
+        ["_MaskMove", "_Speed", "_Opacity", "_GradientSelection"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/Speed/SpeedRampSmoke": {
       "look": "swirl",
-      "maps": [
-        "_SmokeNoise",
-        "_Ramp",
-        "_Mask"
-      ],
+      "maps": ["_SmokeNoise", "_Ramp", "_Mask"],
       "on": [],
       "numbers": [
         "_SmokeNoise",
         "_Ramp",
         "_Mask",
         "_Panner",
-        [
-          "_MovingReverse",
-          "_SwirlAngle",
-          "_SwirlSpeed",
-          "_node_2107"
-        ],
-        [
-          "_Amount",
-          "_Opacity"
-        ]
+        ["_MovingReverse", "_SwirlAngle", "_SwirlSpeed", "_node_2107"],
+        ["_Amount", "_Opacity"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/Speed/SpeedPlusSmoke": {
       "look": "whirl",
-      "maps": [
-        "_SmokeNoise"
-      ],
+      "maps": ["_SmokeNoise"],
       "on": [],
       "numbers": [
         "_SmokeNoise",
         "_PrimaryTint",
         "_SecondaryTint",
-        [
-          "_MovingReverse",
-          "_SwirlAngle",
-          "_SwirlSpeed",
-          "_node_2107"
-        ],
-        [
-          "_OuterMovement",
-          "_OOOOO",
-          "_from",
-          "_to"
-        ],
-        [
-          "_node_622",
-          "_node_622_copy",
-          "_Opacity"
-        ]
+        ["_MovingReverse", "_SwirlAngle", "_SwirlSpeed", "_node_2107"],
+        ["_OuterMovement", "_OOOOO", "_from", "_to"],
+        ["_node_622", "_node_622_copy", "_Opacity"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/PannerVertexOffset": {
       "look": "brew",
-      "maps": [
-        "_MainTex",
-        "_SecondTex"
-      ],
+      "maps": ["_MainTex", "_SecondTex"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_SecondTex",
-        "_Panner",
-        [
-          "_LightmapHighlights"
-        ]
-      ],
-      "blend": [
-        1,
-        0
-      ]
+      "numbers": ["_MainTex", "_SecondTex", "_Panner", ["_LightmapHighlights"]],
+      "blend": [1, 0]
     },
     "Plarium/Effects/Summon/Crystal_Fresnel": {
       "look": "gem",
       "maps": [],
       "on": [],
-      "numbers": [
-        "_Color",
-        [
-          "_FresnelPower",
-          "_FresnelScale"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_Color", ["_FresnelPower", "_FresnelScale"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/Glitter": {
       "look": "glitter",
-      "maps": [
-        "_MainTex"
-      ],
+      "maps": ["_MainTex"],
       "on": [],
       "numbers": [
         "_MainTex",
         "_Color",
         "_Speed",
-        [
-          "_Power",
-          "_Scale",
-          "_Invert",
-          "_Pow"
-        ],
-        [
-          "_Intensity"
-        ]
+        ["_Power", "_Scale", "_Invert", "_Pow"],
+        ["_Intensity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/IceMatCapWorldCut": {
       "look": "nimbus",
-      "maps": [
-        "_MatCap"
-      ],
+      "maps": ["_MatCap"],
       "on": [],
-      "numbers": [
-        "_Color",
-        "_Color_in",
-        "_Color_out",
-        [
-          "_Offset",
-          "_Border"
-        ]
-      ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "numbers": ["_Color", "_Color_in", "_Color_out", ["_Offset", "_Border"]],
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Plarium/Effects/6700_HeroBlood_Fx/Blood_6700": {
       "look": "tear",
-      "maps": [
-        "_MatCap",
-        "_Normal"
-      ],
+      "maps": ["_MatCap", "_Normal"],
       "on": [],
-      "numbers": [
-        "_Color"
-      ],
-      "blend": [
-        1,
-        0
-      ]
+      "numbers": ["_Color"],
+      "blend": [1, 0]
     },
     "Plarium/Effects/Wyrm/MatCapBuble": {
       "look": "ball",
-      "maps": [
-        "_MatCap",
-        "_Mask"
-      ],
+      "maps": ["_MatCap", "_Mask"],
       "on": [],
-      "numbers": [
-        "_MatCap",
-        "_Mask"
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_MatCap", "_Mask"],
+      "blend": [5, 10]
     },
     "Plarium/Effects/Intro/MageDarkBody": {
       "look": "dark",
-      "maps": [
-        "_MatCap",
-        "_Normal",
-        "_Ramp"
-      ],
+      "maps": ["_MatCap", "_Normal", "_Ramp"],
       "on": [],
-      "numbers": [
-        "_Normal",
-        "_Ramp",
-        [
-          "_Opacity"
-        ]
-      ],
-      "blend": [
-        5,
-        10
-      ]
+      "numbers": ["_Normal", "_Ramp", ["_Opacity"]],
+      "blend": [5, 10]
     },
     "Plarium/Effects/Gnr_IceBlades/Ice": {
       "look": "frost",
-      "maps": [
-        "_MaskRGB",
-        "_Normal"
-      ],
+      "maps": ["_MaskRGB", "_Normal"],
       "on": [],
       "numbers": [
         "_BaseColor",
         "_InnerColor",
         "_ReflectionColor",
-        [
-          "_RefInt",
-          "_Height",
-          "_Opacity"
-        ]
+        ["_RefInt", "_Height", "_Opacity"]
       ],
-      "blend": [
-        1,
-        10
-      ]
+      "blend": [1, 10]
     },
     "Plarium/Effects/Summon/Crystal_Irradiance": {
       "look": "crystal",
-      "maps": [
-        "_NormalMap",
-        "_IrradianceTex",
-        "_MatCap"
-      ],
+      "maps": ["_NormalMap", "_IrradianceTex", "_MatCap"],
       "on": [],
       "numbers": [
-        [
-          "_FresnelScale",
-          "_FresnelPower",
-          "_FresnelInvert",
-          "_IrradianceStrenght"
-        ],
-        [
-          "_Scale",
-          "_Speed",
-          "_MatCapStrenght"
-        ]
+        ["_FresnelScale", "_FresnelPower", "_FresnelInvert", "_IrradianceStrenght"],
+        ["_Scale", "_Speed", "_MatCapStrenght"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     },
     "Plarium/Effects/AdditveBumpedMatCap": {
       "look": "sheen",
-      "maps": [
-        "_MainTex",
-        "_BumpMap",
-        "_MatCap"
-      ],
+      "maps": ["_MainTex", "_BumpMap", "_MatCap"],
       "on": [],
-      "numbers": [
-        "_MainTex",
-        "_BumpMap",
-        [
-          "_Opacity"
-        ]
-      ],
-      "blend": [
-        1,
-        6
-      ]
+      "numbers": ["_MainTex", "_BumpMap", ["_Opacity"]],
+      "blend": [1, 6]
     },
     "Plarium/Characters/CharacterBanish": {
       "look": "spirit",
-      "maps": [
-        "_ReviveBumpMap"
-      ],
+      "maps": ["_ReviveBumpMap"],
       "on": [],
       "numbers": [
         "_StartColorBanish",
         "_EndColorBanish",
         "_EndColor",
-        [
-          "_ColorIntensity",
-          "_StrengthFresnel",
-          "_FresnelOpacity",
-          "_OffsetPos"
-        ],
-        [
-          "_ReviveBlend",
-          "_EmissionI",
-          "_Opacity"
-        ]
+        ["_ColorIntensity", "_StrengthFresnel", "_FresnelOpacity", "_OffsetPos"],
+        ["_ReviveBlend", "_EmissionI", "_Opacity"]
       ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Plarium/Characters/CharacterRevivalDissolve": {
       "look": "revive",
-      "maps": [
-        "_MatCapRevival",
-        "_ReviveBumpMap",
-        "_MaskDissolve",
-        "_ReviveMainTex"
-      ],
+      "maps": ["_MatCapRevival", "_ReviveBumpMap", "_MaskDissolve", "_ReviveMainTex"],
       "on": [],
       "numbers": [
         "_StartColorRevival",
         "_MidleColorRevival",
         "_EndColorRevival",
-        [
-          "_FirstRangeRevival",
-          "_SecondRangeRevival",
-          "_MatcapByWorldPos",
-          "_Emission"
-        ],
-        [
-          "_Dissolve",
-          "_DissolveHeight",
-          "_DissolveSize"
-        ]
+        ["_FirstRangeRevival", "_SecondRangeRevival", "_MatcapByWorldPos", "_Emission"],
+        ["_Dissolve", "_DissolveHeight", "_DissolveSize"]
       ],
-      "blend": [
-        "_SrcBlend",
-        "_DstBlend"
-      ]
+      "blend": ["_SrcBlend", "_DstBlend"]
     },
     "Plarium/Characters/FireCharacter": {
       "look": "revive",
-      "maps": [
-        "_MatCapRevival",
-        "_BumpMap",
-        "_MaskDissolve",
-        "_MetallicGlossMap"
-      ],
+      "maps": ["_MatCapRevival", "_BumpMap", "_MaskDissolve", "_MetallicGlossMap"],
       "on": [],
       "numbers": [
         "_StartColorRevival",
         "_MidleColorRevival",
         "_EndColorRevival",
-        [
-          "_FirstRangeRevival",
-          "_SecondRangeRevival",
-          "_MatcapByWorldPos"
-        ],
-        [
-          "_Dissolve",
-          "_DissolveHeight",
-          "_DissolveSize"
-        ]
+        ["_FirstRangeRevival", "_SecondRangeRevival", "_MatcapByWorldPos"],
+        ["_Dissolve", "_DissolveHeight", "_DissolveSize"]
       ],
-      "blend": [
-        5,
-        10
-      ]
+      "blend": [5, 10]
     }
   }
 }

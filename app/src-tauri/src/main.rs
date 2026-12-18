@@ -6,6 +6,7 @@
 
 use gameart::{ArtError, Library, Pack};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::{InvokeBody, Request, Response};
@@ -64,14 +65,23 @@ async fn choose_game(window: WebviewWindow) -> Option<PathBuf> {
 struct Lists {
     models: Vec<String>,
     scenes: Vec<String>,
+    /// Bundle → the character's name, where the client keeps one.
+    names: HashMap<String, String>,
 }
 
-/// The bundles that may hold a character, and the showcase scenes.
+/// The bundles that may hold a character, their names, and the showcase scenes.
 #[tauri::command]
 async fn lists(app: AppHandle, build: PathBuf) -> Result<Lists, String> {
-    with_files(app, build, |files| {
+    let game = build.clone();
+    with_files(app, build, move |files| {
         let scenes = files.starting(&gameart::showcase().scene_prefix).map(str::to_owned);
-        Ok(Lists { models: files.models().map(str::to_owned).collect(), scenes: scenes.collect() })
+        let models: Vec<String> = files.models().map(str::to_owned).collect();
+        let known = gameart::names(&game);
+        let names = models
+            .iter()
+            .filter_map(|m| Some((m.clone(), known.get(&gameart::type_id(m)?)?.clone())))
+            .collect();
+        Ok(Lists { models, scenes: scenes.collect(), names })
     })
     .await
 }

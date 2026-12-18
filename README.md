@@ -71,7 +71,9 @@ npm run build     # an installer in target/release/bundle
 ```
 
 plaCast finds the game where the launcher installs it. If it is elsewhere,
-**Game folder…** picks the folder that holds the game's program.
+**Game folder…** picks the folder that holds the game's program. The list
+shows the characters' names in the game's language once the game has run on
+this PC; until then it shows the names of the files.
 
 - Drag to turn the model, Shift+drag to move it, the wheel to zoom,
   double-click to look from the front again.

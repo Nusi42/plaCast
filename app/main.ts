@@ -38,6 +38,8 @@ const exportButton = $<HTMLButtonElement>("export");
 
 let game: string | null = localStorage.getItem(GAME_KEY);
 let models: string[] = [];
+/** Bundle → the character's name, where the game on this PC keeps one. */
+let names: Record<string, string> = {};
 let bundle: string | null = null;
 let model: Pack | null = null;
 /** What the file is named after: the model's own name. */
@@ -57,11 +59,14 @@ function look(to: Partial<View>): void {
 
 function showList(): void {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = models.filter((m) => words.every((w) => m.includes(w)));
+  const label = (m: string) => names[m] ?? m;
+  const shown = models
+    .filter((m) => words.every((w) => `${label(m)} ${m}`.toLowerCase().includes(w)))
+    .sort((a, b) => label(a).localeCompare(label(b)));
   list.replaceChildren(
     ...shown.map((name) => {
       const li = document.createElement("li");
-      li.textContent = name;
+      li.textContent = label(name);
       li.title = name;
       li.setAttribute("aria-selected", String(name === bundle));
       li.onclick = () => void pickBundle(name);
@@ -82,10 +87,15 @@ function fill(select: HTMLSelectElement, options: [string, string][]): void {
 async function openGame(build: string): Promise<void> {
   say("Reading the game's files… The first time on a PC this can take a minute.");
   try {
-    const found = await invoke<{ models: string[]; scenes: string[] }>("lists", { build });
+    const found = await invoke<{
+      models: string[];
+      scenes: string[];
+      names?: Record<string, string>;
+    }>("lists", { build });
     game = build;
     localStorage.setItem(GAME_KEY, build);
     models = found.models;
+    names = found.names ?? {};
     fill(sceneSelect, [["", "None"], ...found.scenes.map((s): [string, string] => [s, s])]);
     showList();
     say(models.length ? "Pick a model on the left." : "No models found in this folder.");

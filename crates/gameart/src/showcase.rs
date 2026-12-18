@@ -20,6 +20,7 @@ pub fn showcase() -> &'static Showcase {
 #[serde(rename_all = "camelCase")]
 pub struct Showcase {
     pub install: Install,
+    pub names: Names,
     /// The start of every showcase scene's bundle name.
     pub scene_prefix: String,
     pub idle_word: String,
@@ -50,6 +51,19 @@ pub struct Install {
     pub apps: String,
     pub build: String,
     pub exe: String,
+}
+
+/// Where the client keeps the characters' names (`_namesComment`).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Names {
+    /// The folder below Unity's data folder, one subfolder per game version.
+    pub folder: String,
+    /// A name's key is `<key><type id><keyEnd>`.
+    pub key: String,
+    pub key_end: String,
+    /// In a model's bundle name, before her type id.
+    pub id_mark: String,
 }
 
 /// The fields of the game's script that lets snow and leaves fall
