@@ -62,16 +62,19 @@ your slicer or Blender opens: a closed solid on a base, at the size you want.
 A game's models are someone else's work. Print them for yourself; do not
 share, upload or sell the exported files or prints.
 
-## Use
+## Install
 
 Requires Windows 10 or 11; for the game's models, the game installed through
 its launcher.
 
-```sh
-npm ci
-npm run dev       # the app, built and started
-npm run build     # an installer in target/release/bundle
-```
+Download `plaCast_<version>_x64-setup.exe` from the
+[latest release](https://github.com/Nusi42/plaCast/releases/latest) and run
+it. It installs for your Windows user only and asks for no administrator
+rights. The installer is not code-signed, so Windows SmartScreen may warn
+about an unknown publisher: choose **More info**, then **Run anyway**.
+Uninstall it from Windows' **Installed apps**.
+
+## Use
 
 plaCast finds the game where the launcher installs it. If it is elsewhere,
 **Game folder…** picks the folder that holds the game's program. The list
@@ -81,7 +84,7 @@ this PC; until then it shows the names of the files.
 - Drag to turn the model, Shift+drag to move it, the wheel to zoom,
   double-click to look from the front again.
 - **Motion** picks an idle or a move; the slider holds one frame of it.
-- By default only the body is exported; **With effects** adds what glows and
+- By default only the body is exported; **Include effects** adds what glows and
   burns around it.
 
 ## Printing tips
@@ -95,6 +98,9 @@ this PC; until then it shows the names of the files.
 ## Development
 
 ```sh
+npm ci
+npm run dev       # the app, built and started
+npm run build     # an installer in target/release/bundle
 npm run check     # types, tests, clippy, Rust tests, the commit guard
 node scripts/readme-shots.mjs <folder>   # the pictures above
 npm run release:win                      # a release: docs/releasing.md
