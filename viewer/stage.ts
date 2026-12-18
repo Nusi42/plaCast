@@ -707,8 +707,12 @@ export class Stage {
     gl.deleteFramebuffer(frame);
     gl.deleteTexture(into);
     for (const made of parts) gl.deleteShader(made);
+    // Between frames the body's program is the one in use: a frame sets its
+    // light before it switches. Left on this one, every later frame would
+    // paint the picture into the view.
+    gl.useProgram(this.body.program);
     gl.deleteProgram(program);
-    // The next draw sets up everything it needs again.
+    // The next draw sets up everything else it needs again.
     this.shown = [];
     return { width: t.width, height: t.height, data };
   }
@@ -775,7 +779,11 @@ export class Stage {
     const [low, high] = this.bounds;
     const angle = this.scene?.pack.mood?.angle ?? ANGLE;
     const half = Math.tan((angle * Math.PI) / 360);
-    const away = (height * ROOM) / 2 / half / Math.min(1, aspect * 1.25) / v.zoom;
+    // Room for the height with air around it, and for the farthest reach as
+    // the model turns, edge to edge: an animal is longer than it is tall.
+    const reach = 2 * Math.max(...[low, high].flatMap((p) => [Math.abs(p[0]), Math.abs(p[2])]));
+    const fit = Math.max((height * ROOM) / Math.min(1, aspect * 1.25), reach / aspect);
+    const away = fit / 2 / half / v.zoom;
     const middle = (low[1] + high[1]) / 2;
     const [sin, cos] = [Math.sin(v.tilt), Math.cos(v.tilt)];
     const target: Vec3 = [-v.x * height, middle - v.y * height * cos, 0];
