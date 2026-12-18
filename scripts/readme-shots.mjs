@@ -78,7 +78,7 @@ async function show(name, motion, share, hide) {
 const knight = ["1H_Sword_Offhand", "Rectangle_Shield", "Round_Shield", "Spike_Shield", "2H_Sword"];
 await show("Knight.glb", "1H_Melee_Attack_Slice_Diagonal", 0.45, knight);
 await page.evaluate(() => (document.querySelector("#partsBox").open = true));
-await page.selectOption("#solid", "0.8");
+await page.fill("#solid", "0.8");
 await page.screenshot({ path: `${MEDIA}/app.png` });
 
 const canvas = page.locator("#view");

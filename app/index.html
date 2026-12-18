@@ -9,87 +9,159 @@
   <body>
     <aside>
       <header>
-        <h1>plaCast</h1>
-        <button id="game" type="button" title="Choose the game's folder">Game folder…</button>
-        <button
-          id="open"
-          type="button"
-          title="Open a model file: GLB, or a glTF with its data inside"
-        >
-          Open file…
-        </button>
+        <div class="title">
+          <h1>plaCast</h1>
+          <button id="about" type="button" class="round" title="About plaCast">?</button>
+        </div>
+        <div class="pair">
+          <button
+            id="game"
+            type="button"
+            title="Pick the folder of the game, if plaCast did not find it by itself"
+          >
+            Game folder…
+          </button>
+          <button
+            id="open"
+            type="button"
+            title="Show a 3D model from a file on this PC (GLB or glTF), to pose and print it"
+          >
+            Open file…
+          </button>
+        </div>
       </header>
-      <input id="search" type="search" placeholder="Search models" autocomplete="off" />
+      <input
+        id="search"
+        type="search"
+        placeholder="Search models"
+        autocomplete="off"
+        title="Type part of a name. Several words find models with all of them."
+      />
       <ul id="models"></ul>
       <p id="count"></p>
       <details id="partsBox" hidden>
-        <summary>Parts</summary>
+        <summary title="Hide parts you do not want to print, such as a weapon or a cape">
+          Parts
+        </summary>
         <ul id="parts"></ul>
       </details>
     </aside>
     <main>
-      <canvas id="view"></canvas>
+      <canvas
+        id="view"
+        title="Drag to turn. Shift+drag to move. Wheel to zoom. Double-click to face the front."
+      ></canvas>
       <p id="note"></p>
       <footer>
-        <label
-          >Variant
-          <select id="variant"></select
-        ></label>
-        <label
-          >Scene
-          <select id="scene">
-            <option value="">None</option>
-          </select></label
-        >
-        <label
-          >Motion
-          <select id="motion"></select
-        ></label>
-        <button id="play" type="button">Play</button>
-        <input id="frame" type="range" min="0" max="0" value="0" title="Frame" />
-        <span id="frameText"></span>
-        <label title="Feet to the highest point, base not counted"
-          >Height
-          <input id="height" type="number" min="10" max="1000" value="34" list="sizes" /> mm</label
-        >
-        <datalist id="sizes">
-          <option value="30">28 mm scale</option>
-          <option value="34">32 mm scale</option>
-          <option value="58">54 mm scale</option>
-          <option value="75">75 mm display</option>
-          <option value="120">120 mm statue</option>
-        </datalist>
-        <label
-          >Base
-          <select id="base">
-            <option value="0">None</option>
-            <option value="25" selected>25 mm</option>
-            <option value="32">32 mm</option>
-            <option value="40">40 mm</option>
-            <option value="50">50 mm</option>
-          </select></label
-        >
-        <label
-          title="Closes holes and gaps, joins overlapping parts and gives every sheet (a cape, hair) at least this wall. The figure grows by half of it. Not for GLB, which keeps the textured surface."
-          >Solid
-          <select id="solid">
-            <option value="0">Off</option>
-            <option value="0.8">FDM, 0.8 mm walls</option>
-            <option value="0.4">Resin, 0.4 mm walls</option>
-          </select></label
-        >
-        <label><input id="all" type="checkbox" /> With effects</label>
-        <label
-          >File
-          <select id="format">
-            <option value="3mf">3MF</option>
-            <option value="stl">STL</option>
-            <option value="glb">GLB, textured</option>
-          </select></label
-        >
-        <button id="export" type="button" class="main">Export</button>
+        <div class="row">
+          <span class="caption">Pose</span>
+          <label title="Some models come in more than one version, such as other armour"
+            >Variant
+            <select id="variant"></select
+          ></label>
+          <label
+            title="Put the model in a background from the game. Only for looking; it is not exported."
+            >Scene
+            <select id="scene">
+              <option value="">None</option>
+            </select></label
+          >
+          <label title="The animation to play. Pause it at the pose you want to print."
+            >Motion
+            <select id="motion"></select
+          ></label>
+        </div>
+        <div class="row">
+          <span class="caption"></span>
+          <button id="play" type="button" title="Stop or go on with the animation">Play</button>
+          <input
+            id="frame"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            title="Pick the exact moment of the animation to print"
+          />
+          <output id="frameText"></output>
+        </div>
+        <div class="row">
+          <span class="caption">Print</span>
+          <label
+            title="How tall the figure is, from the feet to the top, without the base. 30 mm suits 28 mm miniatures, 34 mm suits 32 mm, 58 mm suits 54 mm."
+            >Height
+            <input id="height" type="range" min="20" max="200" step="1" value="34" list="heights" />
+            <output id="heightText"></output
+          ></label>
+          <datalist id="heights">
+            <option value="30"></option>
+            <option value="34"></option>
+            <option value="58"></option>
+            <option value="75"></option>
+            <option value="120"></option>
+          </datalist>
+          <label
+            title="A round plate under the feet so the figure stands. Slide to the left end for no base. 25, 32, 40 and 50 mm are the usual sizes."
+            >Base
+            <input id="base" type="range" min="0" max="60" step="1" value="25" list="bases" />
+            <output id="baseText"></output
+          ></label>
+          <datalist id="bases">
+            <option value="25"></option>
+            <option value="32"></option>
+            <option value="40"></option>
+            <option value="50"></option>
+          </datalist>
+          <label
+            title="Makes the model one closed solid a printer can slice: closes holes, joins overlapping parts and makes thin parts like capes at least this thick. 0.8 mm suits filament printers, 0.4 mm resin printers. Slide to the left end to keep the model as it is. Takes a few seconds; not for GLB."
+            >Solid
+            <input id="solid" type="range" min="0" max="2" step="0.1" value="0" list="walls" />
+            <output id="solidText"></output
+          ></label>
+          <datalist id="walls">
+            <option value="0.4"></option>
+            <option value="0.8"></option>
+          </datalist>
+          <label
+            title="Also export the glows, sparks and flames around the model. Most prints look better without them."
+            ><input id="all" type="checkbox" /> With effects</label
+          >
+        </div>
+        <div class="save">
+          <label
+            title="3MF: for most slicers, keeps figure and base apart. STL: the oldest format, any slicer reads it. GLB: with colours, for 3D programs and colour printers."
+            >File
+            <select id="format">
+              <option value="3mf">3MF</option>
+              <option value="stl">STL</option>
+              <option value="glb">GLB, in colour</option>
+            </select></label
+          >
+          <button
+            id="export"
+            type="button"
+            class="main"
+            title="Save the model in this pose as a file for your printer"
+          >
+            Export
+          </button>
+        </div>
       </footer>
     </main>
+    <dialog id="aboutBox">
+      <h2>plaCast <span id="version"></span></h2>
+      <p>Pose a game character and export it for a 3D printer.</p>
+      <p>
+        plaCast reads the models from the game installed on this PC. It ships nothing of any game
+        and sends nothing anywhere. What you export is for your own use.
+      </p>
+      <p>Not made or endorsed by any game maker.</p>
+      <p class="soft">
+        MIT license. The licenses of the parts it is built from are in the file
+        THIRD_PARTY_NOTICES.txt next to the program.<br />
+        github.com/Nusi42/plaCast
+      </p>
+      <form method="dialog"><button class="main">Close</button></form>
+    </dialog>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

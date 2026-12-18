@@ -28,14 +28,26 @@ aside {
   min-height: 0;
 }
 header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  gap: 10px;
   padding: 12px;
 }
-header button {
+header .title,
+header .pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header .pair button {
+  flex: 1;
   white-space: nowrap;
-  padding: 4px 6px;
+}
+button.round {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--soft);
 }
 #partsBox {
   border-top: 1px solid var(--line);
@@ -115,12 +127,61 @@ canvas {
   pointer-events: none;
 }
 footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+footer .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
+  min-height: 32px;
+}
+.caption {
+  width: 44px;
+  color: var(--soft);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+footer select {
+  height: 30px;
+}
+footer input[type="range"]:not(#frame) {
+  width: 96px;
+}
+#variant {
+  min-width: 96px;
+}
+output {
+  color: #e6e6e6;
+  font-variant-numeric: tabular-nums;
+  min-width: 5.5ch;
+}
+footer .row {
+  grid-column: 1;
+}
+footer .save {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+#export {
+  height: 32px;
+  font-size: 15px;
+}
+#motion {
+  max-width: 260px;
+}
+#play {
+  width: 72px;
 }
 footer label {
   display: flex;
@@ -130,14 +191,49 @@ footer label {
 }
 #frame {
   flex: 1;
-  min-width: 160px;
+  min-width: 120px;
 }
 #frameText {
   color: var(--soft);
-  min-width: 64px;
+  min-width: 9ch;
+  text-align: right;
 }
-#height {
-  width: 84px;
+input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+input:disabled,
+input:disabled + output {
+  opacity: 0.4;
+}
+dialog {
+  max-width: 420px;
+  padding: 20px 24px;
+  color: inherit;
+  background: var(--back);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+dialog h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+dialog h2 span {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+dialog form {
+  text-align: right;
+}
+.soft {
+  color: var(--soft);
+  font-size: 12px;
 }
 input,
 select,

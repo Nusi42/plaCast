@@ -25,15 +25,17 @@ your slicer or Blender opens: a closed solid on a base, at the size you want.
   from the game's Unity bundles. **Open file…** reads any GLB besides.
 - **Poses**: pick a motion, hold one frame with the slider.
 - **Prints**:
-  - **Height** in millimetres, feet to the highest point, with the usual
-    scales to pick: 28 mm and 32 mm tabletop, 54 mm, 75 mm display, 120 mm.
-  - **Base**: a round base of 25, 32, 40 or 50 mm, the feet sunk into it,
-    the figure centred over its feet whatever it holds out.
+  - **Height** in millimetres, feet to the highest point. The slider snaps
+    to the usual scales: 28 mm and 32 mm tabletop, 54 mm, 75 mm display,
+    120 mm.
+  - **Base**: a round base up to 60 mm, snapping to 25, 32, 40 and 50 mm,
+    the feet sunk into it, the figure centred over its feet whatever it
+    holds out.
   - **Solid**: game models are made to be seen, not printed. They are several
     shells that overlap, with holes, and capes and hair of no thickness at
     all. Solid turns the pose into one closed, watertight solid: gaps close,
-    shells fuse, every sheet gets a wall of 0.8 mm (FDM) or 0.4 mm (resin).
-    The figure grows by half the wall.
+    shells fuse, every sheet gets a wall you choose, 0.8 mm for FDM or
+    0.4 mm for resin. The figure grows by half the wall.
   - **Parts**: leave a weapon or a cape out, or print it on its own.
 - **Exports**:
   - **3MF**: millimetres and the base as its own part, for PrusaSlicer,

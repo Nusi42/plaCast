@@ -1,6 +1,7 @@
 // The one page: a list of the models of the game on this PC, the view, and
 // the pose to export. Everything shown is read from the user's own install.
 
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { isBody, posedParts, triangles } from "../viewer/export.ts";
 import { glb, type Pixels, png, readGltf } from "../viewer/gltf.ts";
@@ -26,11 +27,11 @@ const sceneSelect = $<HTMLSelectElement>("scene");
 const motion = $<HTMLSelectElement>("motion");
 const play = $<HTMLButtonElement>("play");
 const frame = $<HTMLInputElement>("frame");
-const frameText = $<HTMLSpanElement>("frameText");
+const frameText = $<HTMLOutputElement>("frameText");
 const height = $<HTMLInputElement>("height");
 const all = $<HTMLInputElement>("all");
-const baseSelect = $<HTMLSelectElement>("base");
-const solid = $<HTMLSelectElement>("solid");
+const baseSlider = $<HTMLInputElement>("base");
+const solid = $<HTMLInputElement>("solid");
 const format = $<HTMLSelectElement>("format");
 const partsBox = $<HTMLDetailsElement>("partsBox");
 const partList = $<HTMLUListElement>("parts");
@@ -212,7 +213,7 @@ async function exportModel(): Promise<void> {
   const figure = triangles(parts);
   if (!figure.length) return void say("Nothing solid to export.");
   const mm = Math.min(1000, Math.max(10, Number(height.value) || 34));
-  const wide = Number(baseSelect.value);
+  const wide = Number(baseSlider.value) < SMALLEST_BASE ? 0 : Number(baseSlider.value);
   const at = placing(figure, mm, wide ? BASE_HIGH - SINK : 0);
   const plate = wide ? [{ name: "base", triangles: base(wide, BASE_HIGH) }] : [];
   const kind = format.value;
@@ -282,6 +283,37 @@ async function openFile(): Promise<void> {
     if (mine === asked) say(`Not readable: ${message(e)}`);
   }
 }
+
+/** A slider that snaps to the usual sizes when near one, with its value beside it. */
+function slider(input: HTMLInputElement, show: (value: number) => string, snap: number): void {
+  const ticks = [...(input.list?.options ?? [])].map((o) => Number(o.value));
+  const out = $<HTMLOutputElement>(`${input.id}Text`);
+  const update = () => {
+    const value = Number(input.value);
+    const near = ticks.find((t) => Math.abs(t - value) <= snap);
+    if (near !== undefined) input.value = String(near);
+    out.value = show(Number(input.value));
+  };
+  input.addEventListener("input", update);
+  update();
+}
+
+/** Below this a base is too small to hold a figure: the slider's left end is none. */
+const SMALLEST_BASE = 15;
+slider(height, (mm) => `${mm} mm`, 2);
+slider(baseSlider, (mm) => (mm < SMALLEST_BASE ? "None" : `${mm} mm`), 2);
+baseSlider.addEventListener("change", () => {
+  if (Number(baseSlider.value) < SMALLEST_BASE) baseSlider.value = "0";
+});
+slider(solid, (mm) => (mm ? `${mm.toFixed(1)} mm` : "Off"), 0.05);
+format.onchange = () => (solid.disabled = format.value === "glb");
+
+const aboutBox = $<HTMLDialogElement>("aboutBox");
+$<HTMLButtonElement>("about").onclick = () => aboutBox.showModal();
+getVersion().then(
+  (v) => ($<HTMLSpanElement>("version").textContent = v),
+  () => {},
+);
 
 search.oninput = showList;
 variant.onchange = () => void loadModel(variant.value);
