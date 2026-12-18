@@ -42,6 +42,7 @@ const format = () => formats.find((f) => f.checked)?.value ?? "3mf";
 const partsBox = $<HTMLDetailsElement>("partsBox");
 const partList = $<HTMLUListElement>("parts");
 const exportButton = $<HTMLButtonElement>("export");
+const sizeText = $<HTMLSpanElement>("sizeText");
 
 let game: string | null = localStorage.getItem(GAME_KEY);
 let models: string[] = [];
@@ -161,7 +162,10 @@ function showModel(pack: Pack, name: string): void {
         type: "checkbox",
         checked: true,
       });
-      box.onchange = () => parts.forEach((part) => stage.hide(part, !box.checked));
+      box.onchange = () => {
+        parts.forEach((part) => stage.hide(part, !box.checked));
+        showSize();
+      };
       const label = document.createElement("label");
       label.append(box, name);
       const li = document.createElement("li");
@@ -198,6 +202,7 @@ function setPlaying(on: boolean): void {
   const m = model?.motions[Number(motion.value)];
   stage.held = on || !m ? null : m.first + Number(frame.value);
   // While it plays the slider stands still, so no frame is named.
+  showSize();
   frameText.textContent = on || !m ? "" : `${Number(frame.value) + 1} / ${Number(frame.max) + 1}`;
 }
 
@@ -213,12 +218,33 @@ async function decode(bytes: Uint8Array, mime: string): Promise<Pixels> {
   return { width: picture.width, height: picture.height, data: new Uint8Array(data.buffer) };
 }
 
-async function exportModel(): Promise<void> {
-  if (!model) return;
-  const m = model.motions[Number(motion.value)];
+/** The parts that go into the file, in the pose the slider holds. */
+function posedNow(pack: Pack) {
+  const m = pack.motions[Number(motion.value)];
   const pose = m ? m.first + Number(frame.value) : 0;
   const shown = (part: PackPart) => !stage.isHidden(part) && (all.checked || isBody(part));
-  const parts = posedParts(model, pose, shown);
+  return posedParts(pack, pose, shown);
+}
+
+/** Width, depth and height in mm of the figure as it would be exported now:
+ *  Height fixes only the last, and an animal is longer than it is tall. */
+function showSize(): void {
+  const figure = model ? triangles(posedNow(model)) : new Float32Array();
+  if (!figure.length) return void (sizeText.textContent = "");
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (let c = 0; c < figure.length; c++) {
+    low[c % 3] = Math.min(low[c % 3]!, figure[c]!);
+    high[c % 3] = Math.max(high[c % 3]!, figure[c]!);
+  }
+  const [x, y, z] = [0, 1, 2].map((k) => high[k]! - low[k]!);
+  const mm = (n: number) => Math.round((n * Number(height.value)) / y!);
+  sizeText.textContent = `${mm(x!)} wide, ${mm(z!)} deep, ${height.value} high (mm)`;
+}
+
+async function exportModel(): Promise<void> {
+  if (!model) return;
+  const parts = posedNow(model);
   const figure = triangles(parts);
   if (!figure.length) return void say("Nothing solid to export.");
   const mm = Math.min(1000, Math.max(10, Number(height.value) || 34));
@@ -310,6 +336,8 @@ function slider(input: HTMLInputElement, show: (value: number) => string, snap: 
 /** Below this a base is too small to hold a figure: the slider's left end is none. */
 const SMALLEST_BASE = 15;
 slider(height, (mm) => `${mm} mm`, 2);
+height.addEventListener("input", showSize);
+all.addEventListener("change", showSize);
 slider(baseSlider, (mm) => (mm < SMALLEST_BASE ? "None" : `${mm} mm`), 2);
 baseSlider.addEventListener("change", () => {
   if (Number(baseSlider.value) < SMALLEST_BASE) baseSlider.value = "0";

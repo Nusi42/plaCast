@@ -297,3 +297,9 @@ input[type="range"] {
 .tip.shown {
   opacity: 1;
 }
+.sub {
+  min-height: 1.4em;
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

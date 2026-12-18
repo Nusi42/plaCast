@@ -27,7 +27,8 @@ your slicer or Blender opens: a closed solid on a base, at the size you want.
 - **Prints**:
   - **Height** in millimetres, feet to the highest point. The slider snaps
     to the usual scales: 28 mm and 32 mm tabletop, 54 mm, 75 mm display,
-    120 mm.
+    120 mm. Below it stand the width and depth that come with it: a
+    four-legged animal is longer than it is tall.
   - **Base**: a round base up to 60 mm, snapping to 25, 32, 40 and 50 mm,
     the feet sunk into it, the figure centred over its feet whatever it
     holds out.
