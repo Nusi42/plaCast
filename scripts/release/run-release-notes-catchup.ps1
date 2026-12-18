@@ -47,6 +47,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+# What is piped into claude: Windows PowerShell 5.1 sends ASCII by default,
+# and every dash, quote mark and emoji of a prompt would arrive as '?'.
+$OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'version.ps1')
@@ -70,7 +73,7 @@ function Test-HasEntry([string]$Version) {
 # prompt is past any command-line length limit). $EnvVars are set for the
 # child only.
 function Invoke-Claude([string]$PromptPath, [string]$Context, [hashtable]$EnvVars) {
-  $parts = @((Get-Content $PromptPath -Raw), '', '---', 'Context for this run:', $Context)
+  $parts = @((Get-Content $PromptPath -Raw -Encoding UTF8), '', '---', 'Context for this run:', $Context)
   if ($Note) { $parts += @('', '---', 'Additional instruction from the maintainer for this run:', $Note) }
   $claudeArgs = @('-p')
   if ($Model) { $claudeArgs += @('--model', $Model) }
