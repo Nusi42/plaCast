@@ -15,7 +15,7 @@ body {
   margin: 0;
   height: 100vh;
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
   grid-template-rows: 100vh;
   overflow: hidden;
   background: var(--back);
@@ -126,114 +126,120 @@ canvas {
   color: var(--soft);
   pointer-events: none;
 }
-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 20px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
-}
-footer .row {
+/* The player: what moves the view, attached under it. */
+.player {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  min-height: 32px;
-}
-.caption {
-  width: 44px;
-  color: var(--soft);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-footer select {
-  height: 30px;
-}
-footer input[type="range"]:not(#frame) {
-  width: 96px;
-}
-#variant {
-  min-width: 96px;
-}
-output {
-  color: #e6e6e6;
-  font-variant-numeric: tabular-nums;
-  min-width: 5.5ch;
-}
-footer .row {
-  grid-column: 1;
-}
-footer .save {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  display: grid;
-  gap: 8px;
-  align-content: center;
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
-}
-#export {
-  height: 32px;
-  font-size: 15px;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: #111417;
 }
 #motion {
-  max-width: 260px;
-}
-#play {
-  width: 72px;
-}
-footer label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--soft);
+  width: 220px;
 }
 #frame {
   flex: 1;
-  min-width: 120px;
+  min-width: 80px;
 }
 #frameText {
-  color: var(--soft);
-  min-width: 9ch;
+  width: 9ch;
   text-align: right;
+  color: var(--soft);
 }
-input[type="range"] {
+button.icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 30px;
   padding: 0;
-  border: 0;
-  background: none;
-  accent-color: var(--accent);
 }
-input:disabled,
-input:disabled + output {
-  opacity: 0.4;
+/* The panel: what goes into the file. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  border-right: 0;
+  overflow-y: auto;
 }
-dialog {
-  max-width: 420px;
-  padding: 20px 24px;
-  color: inherit;
-  background: var(--back);
+.panel section {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.panel h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.field select {
+  width: 100%;
+}
+output {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.field output {
+  color: var(--accent);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel .save {
+  margin-top: auto;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
+  overflow: hidden;
 }
-dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
+.segmented label + label {
+  border-left: 1px solid var(--line);
 }
-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
-dialog h2 span {
+.segmented span {
+  display: block;
+  padding: 6px 0;
+  text-align: center;
+  cursor: pointer;
+  background: #1f242a;
   color: var(--soft);
-  font-size: 14px;
-  font-weight: 400;
 }
-dialog form {
-  text-align: right;
+.segmented input:checked + span {
+  background: #2a3038;
+  color: var(--accent);
+  font-weight: 600;
 }
-.soft {
-  color: var(--soft);
-  font-size: 12px;
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#export {
+  height: 36px;
+  font-size: 15px;
 }
 input,
 select,
@@ -260,4 +266,34 @@ button.main {
 button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+.panel section:has(+ .save) {
+  border-bottom: 0;
+}
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  max-width: 300px;
+  padding: 8px 11px;
+  border: 1px solid #3a414b;
+  border-radius: 8px;
+  background: #22272e;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+  color: #e6e6e6;
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.tip.shown {
+  opacity: 1;
 }

@@ -52,101 +52,121 @@
         title="Drag to turn. Shift+drag to move. Wheel to zoom. Double-click to face the front."
       ></canvas>
       <p id="note"></p>
-      <footer>
-        <div class="row">
-          <span class="caption">Pose</span>
-          <label title="Some models come in more than one version, such as other armour"
-            >Variant
-            <select id="variant"></select
-          ></label>
-          <label
-            title="Put the model in a background from the game. Only for looking; it is not exported."
-            >Scene
-            <select id="scene">
-              <option value="">None</option>
-            </select></label
-          >
-          <label title="The animation to play. Pause it at the pose you want to print."
-            >Motion
-            <select id="motion"></select
-          ></label>
-        </div>
-        <div class="row">
-          <span class="caption"></span>
-          <button id="play" type="button" title="Stop or go on with the animation">Play</button>
-          <input
-            id="frame"
-            type="range"
-            min="0"
-            max="0"
-            value="0"
-            title="Pick the exact moment of the animation to print"
-          />
-          <output id="frameText"></output>
-        </div>
-        <div class="row">
-          <span class="caption">Print</span>
-          <label
-            title="How tall the figure is, from the feet to the top, without the base. 30 mm suits 28 mm miniatures, 34 mm suits 32 mm, 58 mm suits 54 mm."
-            >Height
-            <input id="height" type="range" min="20" max="200" step="1" value="34" list="heights" />
-            <output id="heightText"></output
-          ></label>
-          <datalist id="heights">
-            <option value="30"></option>
-            <option value="34"></option>
-            <option value="58"></option>
-            <option value="75"></option>
-            <option value="120"></option>
-          </datalist>
-          <label
-            title="A round plate under the feet so the figure stands. Slide to the left end for no base. 25, 32, 40 and 50 mm are the usual sizes."
-            >Base
-            <input id="base" type="range" min="0" max="60" step="1" value="25" list="bases" />
-            <output id="baseText"></output
-          ></label>
-          <datalist id="bases">
-            <option value="25"></option>
-            <option value="32"></option>
-            <option value="40"></option>
-            <option value="50"></option>
-          </datalist>
-          <label
-            title="Makes the model one closed solid a printer can slice: closes holes, joins overlapping parts and makes thin parts like capes at least this thick. 0.8 mm suits filament printers, 0.4 mm resin printers. Slide to the left end to keep the model as it is. Takes a few seconds; not for GLB."
-            >Solid
-            <input id="solid" type="range" min="0" max="2" step="0.1" value="0" list="walls" />
-            <output id="solidText"></output
-          ></label>
-          <datalist id="walls">
-            <option value="0.4"></option>
-            <option value="0.8"></option>
-          </datalist>
-          <label
-            title="Also export the glows, sparks and flames around the model. Most prints look better without them."
-            ><input id="all" type="checkbox" /> With effects</label
-          >
-        </div>
-        <div class="save">
-          <label
-            title="3MF: for most slicers, keeps figure and base apart. STL: the oldest format, any slicer reads it. GLB: with colours, for 3D programs and colour printers."
-            >File
-            <select id="format">
-              <option value="3mf">3MF</option>
-              <option value="stl">STL</option>
-              <option value="glb">GLB, in colour</option>
-            </select></label
-          >
-          <button
-            id="export"
-            type="button"
-            class="main"
-            title="Save the model in this pose as a file for your printer"
-          >
-            Export
-          </button>
-        </div>
-      </footer>
+      <div class="player">
+        <button
+          id="play"
+          type="button"
+          class="icon"
+          title="Stop or go on with the animation"
+        ></button>
+        <select
+          id="motion"
+          title="The animation to play. Pause it at the pose you want to print."
+        ></select>
+        <input
+          id="frame"
+          type="range"
+          min="0"
+          max="0"
+          value="0"
+          title="Pick the exact moment of the animation to print"
+        />
+        <output id="frameText"></output>
+      </div>
     </main>
+    <aside class="panel">
+      <section>
+        <h2>Model</h2>
+        <label
+          class="field"
+          title="Some models come in more than one version, such as other armour"
+        >
+          <span class="head">Variant</span>
+          <select id="variant"></select>
+        </label>
+        <label
+          class="field"
+          title="Put the model in a background from the game. Only for looking; it is not exported."
+        >
+          <span class="head">Scene</span>
+          <select id="scene">
+            <option value="">None</option>
+          </select>
+        </label>
+      </section>
+      <section>
+        <h2>Print</h2>
+        <div
+          class="field"
+          title="How tall the figure is, from the feet to the top, without the base. 30 mm suits 28 mm miniatures, 34 mm suits 32 mm, 58 mm suits 54 mm."
+        >
+          <span class="head"
+            ><label for="height">Height</label><output id="heightText"></output
+          ></span>
+          <input id="height" type="range" min="20" max="200" step="1" value="34" list="heights" />
+        </div>
+        <datalist id="heights">
+          <option value="30"></option>
+          <option value="34"></option>
+          <option value="58"></option>
+          <option value="75"></option>
+          <option value="120"></option>
+        </datalist>
+        <div
+          class="field"
+          title="A round plate under the feet so the figure stands. Slide to the left end for no base. 25, 32, 40 and 50 mm are the usual sizes."
+        >
+          <span class="head"><label for="base">Base</label><output id="baseText"></output></span>
+          <input id="base" type="range" min="0" max="60" step="1" value="25" list="bases" />
+        </div>
+        <datalist id="bases">
+          <option value="25"></option>
+          <option value="32"></option>
+          <option value="40"></option>
+          <option value="50"></option>
+        </datalist>
+        <div
+          class="field"
+          title="Makes the model one closed solid a printer can slice: closes holes, joins overlapping parts and makes thin parts like capes at least this thick. 0.8 mm suits filament printers, 0.4 mm resin printers. Slide to the left end to keep the model as it is. Takes a few seconds; not for GLB."
+        >
+          <span class="head"
+            ><label for="solid">Solid walls</label><output id="solidText"></output
+          ></span>
+          <input id="solid" type="range" min="0" max="2" step="0.1" value="0" list="walls" />
+        </div>
+        <datalist id="walls">
+          <option value="0.4"></option>
+          <option value="0.8"></option>
+        </datalist>
+        <label
+          class="check"
+          title="Also export the glows, sparks and flames around the model. Most prints look better without them."
+          ><input id="all" type="checkbox" /> Include effects</label
+        >
+      </section>
+      <section class="save">
+        <h2>File</h2>
+        <div class="segmented" role="radiogroup" aria-label="File type">
+          <label title="For most slicers. Keeps figure and base as separate parts."
+            ><input type="radio" name="format" value="3mf" checked /><span>3MF</span></label
+          >
+          <label title="The oldest format; every slicer reads it."
+            ><input type="radio" name="format" value="stl" /><span>STL</span></label
+          >
+          <label title="With colours, for 3D programs and colour printers."
+            ><input type="radio" name="format" value="glb" /><span>GLB</span></label
+          >
+        </div>
+        <button
+          id="export"
+          type="button"
+          class="main"
+          title="Save the model in this pose as a file for your printer"
+        >
+          Export…
+        </button>
+      </section>
+    </aside>
     <dialog id="aboutBox">
       <h2>plaCast <span id="version"></span></h2>
       <p>Pose a game character and export it for a 3D printer.</p>

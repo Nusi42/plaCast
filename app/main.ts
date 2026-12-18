@@ -8,6 +8,7 @@ import { glb, type Pixels, png, readGltf } from "../viewer/gltf.ts";
 import { base, onBed, placing, printable, SINK, stl, threeMf } from "../viewer/print.ts";
 import { type Pack, type PackPart, readPack } from "../viewer/pack.ts";
 import { boundView, FRONT, Stage, type View } from "../viewer/stage.ts";
+import { styledTips } from "./tip.ts";
 
 const TURN = { drag: 0.01, tilt: 0.005 };
 const ZOOM = 0.0012;
@@ -15,6 +16,10 @@ const LONGEST_FRAME = 0.1;
 /** Millimetres: how high a base stands. */
 const BASE_HIGH = 3;
 const GAME_KEY = "placast.game";
+const PLAY_ICON =
+  '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
+const PAUSE_ICON =
+  '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const list = $<HTMLUListElement>("models");
@@ -32,7 +37,8 @@ const height = $<HTMLInputElement>("height");
 const all = $<HTMLInputElement>("all");
 const baseSlider = $<HTMLInputElement>("base");
 const solid = $<HTMLInputElement>("solid");
-const format = $<HTMLSelectElement>("format");
+const formats = [...document.querySelectorAll<HTMLInputElement>('input[name="format"]')];
+const format = () => formats.find((f) => f.checked)?.value ?? "3mf";
 const partsBox = $<HTMLDetailsElement>("partsBox");
 const partList = $<HTMLUListElement>("parts");
 const exportButton = $<HTMLButtonElement>("export");
@@ -50,6 +56,7 @@ let playing = true;
 let asked = 0;
 
 const stage = new Stage(canvas);
+styledTips();
 
 const say = (text: string) => (note.textContent = text);
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -186,10 +193,12 @@ function setMotion(): void {
 
 function setPlaying(on: boolean): void {
   playing = on;
-  play.textContent = on ? "Pause" : "Play";
+  play.innerHTML = on ? PAUSE_ICON : PLAY_ICON;
+  play.setAttribute("aria-label", on ? "Pause" : "Play");
   const m = model?.motions[Number(motion.value)];
   stage.held = on || !m ? null : m.first + Number(frame.value);
-  frameText.textContent = on ? "" : `${Number(frame.value) + 1} / ${Number(frame.max) + 1}`;
+  // While it plays the slider stands still, so no frame is named.
+  frameText.textContent = on || !m ? "" : `${Number(frame.value) + 1} / ${Number(frame.max) + 1}`;
 }
 
 async function decode(bytes: Uint8Array, mime: string): Promise<Pixels> {
@@ -216,7 +225,7 @@ async function exportModel(): Promise<void> {
   const wide = Number(baseSlider.value) < SMALLEST_BASE ? 0 : Number(baseSlider.value);
   const at = placing(figure, mm, wide ? BASE_HIGH - SINK : 0);
   const plate = wide ? [{ name: "base", triangles: base(wide, BASE_HIGH) }] : [];
-  const kind = format.value;
+  const kind = format();
   let file: Uint8Array;
   if (kind === "glb") {
     const pictures = new Map<number, Uint8Array>();
@@ -306,7 +315,7 @@ baseSlider.addEventListener("change", () => {
   if (Number(baseSlider.value) < SMALLEST_BASE) baseSlider.value = "0";
 });
 slider(solid, (mm) => (mm ? `${mm.toFixed(1)} mm` : "Off"), 0.05);
-format.onchange = () => (solid.disabled = format.value === "glb");
+for (const f of formats) f.onchange = () => (solid.disabled = format() === "glb");
 
 const aboutBox = $<HTMLDialogElement>("aboutBox");
 $<HTMLButtonElement>("about").onclick = () => aboutBox.showModal();
