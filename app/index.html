@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>plaCast</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <h1>plaCast</h1>
+        <button id="game" type="button" title="Choose the game's folder">Game folder…</button>
+        <button
+          id="open"
+          type="button"
+          title="Open a model file: GLB, or a glTF with its data inside"
+        >
+          Open file…
+        </button>
+      </header>
+      <input id="search" type="search" placeholder="Search models" autocomplete="off" />
+      <ul id="models"></ul>
+      <p id="count"></p>
+      <details id="partsBox" hidden>
+        <summary>Parts</summary>
+        <ul id="parts"></ul>
+      </details>
+    </aside>
+    <main>
+      <canvas id="view"></canvas>
+      <p id="note"></p>
+      <footer>
+        <label
+          >Variant
+          <select id="variant"></select
+        ></label>
+        <label
+          >Scene
+          <select id="scene">
+            <option value="">None</option>
+          </select></label
+        >
+        <label
+          >Motion
+          <select id="motion"></select
+        ></label>
+        <button id="play" type="button">Play</button>
+        <input id="frame" type="range" min="0" max="0" value="0" title="Frame" />
+        <span id="frameText"></span>
+        <label title="Feet to the highest point, base not counted"
+          >Height
+          <input id="height" type="number" min="10" max="1000" value="34" list="sizes" /> mm</label
+        >
+        <datalist id="sizes">
+          <option value="30">28 mm scale</option>
+          <option value="34">32 mm scale</option>
+          <option value="58">54 mm scale</option>
+          <option value="75">75 mm display</option>
+          <option value="120">120 mm statue</option>
+        </datalist>
+        <label
+          >Base
+          <select id="base">
+            <option value="0">None</option>
+            <option value="25" selected>25 mm</option>
+            <option value="32">32 mm</option>
+            <option value="40">40 mm</option>
+            <option value="50">50 mm</option>
+          </select></label
+        >
+        <label
+          title="Closes holes and gaps, joins overlapping parts and gives every sheet (a cape, hair) at least this wall. The figure grows by half of it. Not for GLB, which keeps the textured surface."
+          >Solid
+          <select id="solid">
+            <option value="0">Off</option>
+            <option value="0.8">FDM, 0.8 mm walls</option>
+            <option value="0.4">Resin, 0.4 mm walls</option>
+          </select></label
+        >
+        <label><input id="all" type="checkbox" /> With effects</label>
+        <label
+          >File
+          <select id="format">
+            <option value="3mf">3MF</option>
+            <option value="stl">STL</option>
+            <option value="glb">GLB, textured</option>
+          </select></label
+        >
+        <button id="export" type="button" class="main">Export</button>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+[package]
+name = "gameart"
+description = "Reads champion models and showcase scenes out of an installed Unity game's own bundle files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+log = "0.4"
+# The bundles' block compression. Safe decode only: the files are the game's,
+# not ours, and a damaged one must be an error, never a crash.
+lz4_flex = { version = "0.11", default-features = false, features = ["std", "safe-decode"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+# A few champions' pictures are "crunched" (packed once more); nothing else
+# reads that in Rust. Also brings the BC decoder it needs.
+texture2ddecoder = "0.1"
+
+# Clippy is a gate. Each allow is a judgement made once here: the reading
+# code walks several fixed-size arrays at one index, takes flat argument
+# lists at its entry points and branches on a divisor before it divides.
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+redundant_guards = "allow"
+manual_checked_ops = "allow"
+unnecessary_sort_by = "allow"

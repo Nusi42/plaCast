@@ -1,0 +1,328 @@
+// The one page: a list of the models of the game on this PC, the view, and
+// the pose to export. Everything shown is read from the user's own install.
+
+import { invoke } from "@tauri-apps/api/core";
+import { isBody, posedParts, triangles } from "../viewer/export.ts";
+import { glb, type Pixels, png, readGltf } from "../viewer/gltf.ts";
+import { base, onBed, placing, printable, SINK, stl, threeMf } from "../viewer/print.ts";
+import { type Pack, type PackPart, readPack } from "../viewer/pack.ts";
+import { boundView, FRONT, Stage, type View } from "../viewer/stage.ts";
+
+const TURN = { drag: 0.01, tilt: 0.005 };
+const ZOOM = 0.0012;
+const LONGEST_FRAME = 0.1;
+/** Millimetres: how high a base stands. */
+const BASE_HIGH = 3;
+const GAME_KEY = "placast.game";
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const list = $<HTMLUListElement>("models");
+const search = $<HTMLInputElement>("search");
+const count = $<HTMLParagraphElement>("count");
+const note = $<HTMLParagraphElement>("note");
+const canvas = $<HTMLCanvasElement>("view");
+const variant = $<HTMLSelectElement>("variant");
+const sceneSelect = $<HTMLSelectElement>("scene");
+const motion = $<HTMLSelectElement>("motion");
+const play = $<HTMLButtonElement>("play");
+const frame = $<HTMLInputElement>("frame");
+const frameText = $<HTMLSpanElement>("frameText");
+const height = $<HTMLInputElement>("height");
+const all = $<HTMLInputElement>("all");
+const baseSelect = $<HTMLSelectElement>("base");
+const solid = $<HTMLSelectElement>("solid");
+const format = $<HTMLSelectElement>("format");
+const partsBox = $<HTMLDetailsElement>("partsBox");
+const partList = $<HTMLUListElement>("parts");
+const exportButton = $<HTMLButtonElement>("export");
+
+let game: string | null = localStorage.getItem(GAME_KEY);
+let models: string[] = [];
+let bundle: string | null = null;
+let model: Pack | null = null;
+/** What the file is named after: the model's own name. */
+let modelName = "model";
+let playing = true;
+// Counts the reads: an answer that a newer pick overtook is dropped.
+let asked = 0;
+
+const stage = new Stage(canvas);
+
+const say = (text: string) => (note.textContent = text);
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+function look(to: Partial<View>): void {
+  stage.view = boundView({ ...stage.view, ...to });
+}
+
+function showList(): void {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = models.filter((m) => words.every((w) => m.includes(w)));
+  list.replaceChildren(
+    ...shown.map((name) => {
+      const li = document.createElement("li");
+      li.textContent = name;
+      li.title = name;
+      li.setAttribute("aria-selected", String(name === bundle));
+      li.onclick = () => void pickBundle(name);
+      return li;
+    }),
+  );
+  count.textContent = `${shown.length} of ${models.length} models`;
+}
+
+function fill(select: HTMLSelectElement, options: [string, string][]): void {
+  select.replaceChildren(
+    ...options.map(([value, text]) =>
+      Object.assign(document.createElement("option"), { value, textContent: text }),
+    ),
+  );
+}
+
+async function openGame(build: string): Promise<void> {
+  say("Reading the game's files… The first time on a PC this can take a minute.");
+  try {
+    const found = await invoke<{ models: string[]; scenes: string[] }>("lists", { build });
+    game = build;
+    localStorage.setItem(GAME_KEY, build);
+    models = found.models;
+    fill(sceneSelect, [["", "None"], ...found.scenes.map((s): [string, string] => [s, s])]);
+    showList();
+    say(models.length ? "Pick a model on the left." : "No models found in this folder.");
+  } catch (e) {
+    say(`The game's files could not be read: ${message(e)}`);
+  }
+}
+
+async function pickBundle(name: string): Promise<void> {
+  bundle = name;
+  showList();
+  if (!game) return;
+  const mine = ++asked;
+  say("Reading…");
+  try {
+    const names = await invoke<string[]>("prefabs", { build: game, bundle: name });
+    if (mine !== asked) return;
+    fill(
+      variant,
+      names.map((n): [string, string] => [n, n]),
+    );
+    variant.disabled = names.length < 2;
+    if (names[0]) await loadModel(names[0]);
+    else say("This bundle holds no model.");
+  } catch (e) {
+    if (mine === asked) say(`Not readable: ${message(e)}`);
+  }
+}
+
+async function loadModel(name: string): Promise<void> {
+  if (!game || !bundle) return;
+  const mine = ++asked;
+  try {
+    const bytes = await invoke<ArrayBuffer>("model", { build: game, bundle, name });
+    if (mine !== asked) return;
+    showModel(readPack(bytes), name);
+  } catch (e) {
+    if (mine === asked) say(`Not readable: ${message(e)}`);
+  }
+}
+
+/** Shows `pack` with its list of parts, each one to leave out. */
+function showModel(pack: Pack, name: string): void {
+  model = pack;
+  modelName = name;
+  stage.setModel(pack);
+  stage.view = FRONT;
+  fill(motion, motionOptions(pack));
+  setMotion();
+  // One line per name: a sword made of three pieces is one sword.
+  const names = Map.groupBy(pack.parts, (part) => part.name);
+  partList.replaceChildren(
+    ...[...names].map(([name, parts]) => {
+      const box = Object.assign(document.createElement("input"), {
+        type: "checkbox",
+        checked: true,
+      });
+      box.onchange = () => parts.forEach((part) => stage.hide(part, !box.checked));
+      const label = document.createElement("label");
+      label.append(box, name);
+      const li = document.createElement("li");
+      li.append(label);
+      return li;
+    }),
+  );
+  partsBox.hidden = names.size < 2;
+  say("");
+}
+
+function motionOptions(pack: Pack): [string, string][] {
+  let idle = 0;
+  let move = 0;
+  return pack.motions.map((m, i) => [
+    String(i),
+    m.name ?? (m.battle ? `Move ${++move}` : `Idle ${++idle}`),
+  ]);
+}
+
+/** Shows the picked motion: playing, or held at the slider's frame. */
+function setMotion(): void {
+  const m = model?.motions[Number(motion.value)];
+  frame.max = String(Math.max(0, (m?.frames ?? 1) - 1));
+  frame.value = "0";
+  stage.play(m?.battle ? Number(motion.value) : null);
+  setPlaying(true);
+}
+
+function setPlaying(on: boolean): void {
+  playing = on;
+  play.textContent = on ? "Pause" : "Play";
+  const m = model?.motions[Number(motion.value)];
+  stage.held = on || !m ? null : m.first + Number(frame.value);
+  frameText.textContent = on ? "" : `${Number(frame.value) + 1} / ${Number(frame.max) + 1}`;
+}
+
+async function decode(bytes: Uint8Array, mime: string): Promise<Pixels> {
+  const picture = await createImageBitmap(new Blob([bytes.slice()], { type: mime }), {
+    premultiplyAlpha: "none",
+    colorSpaceConversion: "none",
+  });
+  const canvas = new OffscreenCanvas(picture.width, picture.height);
+  const draw = canvas.getContext("2d")!;
+  draw.drawImage(picture, 0, 0);
+  const { data } = draw.getImageData(0, 0, picture.width, picture.height);
+  return { width: picture.width, height: picture.height, data: new Uint8Array(data.buffer) };
+}
+
+async function exportModel(): Promise<void> {
+  if (!model) return;
+  const m = model.motions[Number(motion.value)];
+  const pose = m ? m.first + Number(frame.value) : 0;
+  const shown = (part: PackPart) => !stage.isHidden(part) && (all.checked || isBody(part));
+  const parts = posedParts(model, pose, shown);
+  const figure = triangles(parts);
+  if (!figure.length) return void say("Nothing solid to export.");
+  const mm = Math.min(1000, Math.max(10, Number(height.value) || 34));
+  const wide = Number(baseSelect.value);
+  const at = placing(figure, mm, wide ? BASE_HIGH - SINK : 0);
+  const plate = wide ? [{ name: "base", triangles: base(wide, BASE_HIGH) }] : [];
+  const kind = format.value;
+  let file: Uint8Array;
+  if (kind === "glb") {
+    const pictures = new Map<number, Uint8Array>();
+    for (const { part } of parts) {
+      const map = part.material.map;
+      const pixels = map == null || pictures.has(map) ? null : stage.texturePixels(map);
+      if (pixels) pictures.set(map!, await png(pixels, part.material.kind === "body"));
+    }
+    file = glb(model, parts, at, pictures, plate);
+  } else {
+    let body = onBed(figure, at);
+    const wall = Number(solid.value);
+    if (wall) {
+      say("Making it solid… This takes a few seconds.");
+      // Lets the note show before the work holds the page.
+      await new Promise((done) => setTimeout(done, 30));
+      body = printable(body, wall);
+    }
+    const objects = [{ name: modelName, triangles: body }, ...plate];
+    if (kind === "3mf") file = await threeMf(objects);
+    else {
+      const joined = new Float32Array(objects.reduce((n, p) => n + p.triangles.length, 0));
+      let o = 0;
+      for (const p of objects) {
+        joined.set(p.triangles, o);
+        o += p.triangles.length;
+      }
+      file = new Uint8Array(stl(joined));
+    }
+  }
+  const name =
+    `${modelName}-${motion.selectedOptions[0]?.textContent ?? ""}-${Number(frame.value) + 1}.${kind}`
+      .replace(/[\s/\\:*?"<>|]+/g, "")
+      .toLowerCase();
+  try {
+    const to = await invoke<string | null>("save", file, { headers: { name } });
+    say(to ? `Saved to ${to}` : "");
+  } catch (e) {
+    say(`Not saved: ${message(e)}`);
+  }
+}
+
+async function openFile(): Promise<void> {
+  const path = await invoke<string | null>("open_file");
+  if (!path) return;
+  const mine = ++asked;
+  say("Reading…");
+  try {
+    const bytes = new Uint8Array(await invoke<ArrayBuffer>("read_file", { path }));
+    const pack = await readGltf(bytes, decode);
+    if (mine !== asked) return;
+    bundle = null;
+    showList();
+    fill(variant, []);
+    variant.disabled = true;
+    showModel(
+      pack,
+      path
+        .split(/[\\/]/)
+        .pop()!
+        .replace(/\.[^.]*$/, ""),
+    );
+  } catch (e) {
+    if (mine === asked) say(`Not readable: ${message(e)}`);
+  }
+}
+
+search.oninput = showList;
+variant.onchange = () => void loadModel(variant.value);
+motion.onchange = setMotion;
+play.onclick = () => setPlaying(!playing);
+frame.oninput = () => setPlaying(false);
+exportButton.onclick = () => void exportModel();
+$<HTMLButtonElement>("open").onclick = () => void openFile();
+sceneSelect.onchange = async () => {
+  if (!sceneSelect.value || !game) return stage.setScene(null);
+  try {
+    stage.setScene(
+      readPack(await invoke<ArrayBuffer>("scene", { build: game, name: sceneSelect.value })),
+    );
+  } catch (e) {
+    say(`Scene not readable: ${message(e)}`);
+  }
+};
+$<HTMLButtonElement>("game").onclick = async () => {
+  const picked = await invoke<string | null>("choose_game");
+  if (picked) await openGame(picked);
+  else say("That folder holds no game. Pick the one with the game's program in it.");
+};
+
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    look({ zoom: stage.view.zoom * Math.exp(-e.deltaY * ZOOM) });
+  },
+  { passive: false },
+);
+canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove = (e) => {
+  if (!e.buttons) return;
+  const v = stage.view;
+  if (e.shiftKey || e.buttons === 4) {
+    const scale = stage.dragScale / canvas.clientHeight;
+    look({ x: v.x + e.movementX * scale, y: v.y - e.movementY * scale });
+  } else look({ turn: v.turn + e.movementX * TURN.drag, tilt: v.tilt + e.movementY * TURN.tilt });
+};
+canvas.ondblclick = () => (stage.view = FRONT);
+
+let last = performance.now();
+requestAnimationFrame(function draw(now) {
+  if (playing) stage.run(Math.min((now - last) / 1000, LONGEST_FRAME));
+  last = now;
+  stage.draw();
+  requestAnimationFrame(draw);
+});
+
+const start = game ?? (await invoke<string | null>("find_game"));
+if (start) await openGame(start);
+else say("The game was not found. Choose its folder with the button at the top left.");

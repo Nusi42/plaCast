@@ -1,0 +1,167 @@
+:root {
+  color-scheme: dark;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  --line: #2c3138;
+  --back: #15181c;
+  --soft: #8b949e;
+  --accent: #d9a441;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: 100vh;
+  overflow: hidden;
+  background: var(--back);
+  color: #e6e6e6;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  min-height: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+}
+header button {
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+#partsBox {
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+  max-height: 40%;
+  overflow-y: auto;
+}
+#partsBox summary {
+  cursor: pointer;
+  color: var(--soft);
+}
+#parts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+#parts label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+h1 {
+  font-size: 18px;
+  flex: 1;
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+#search {
+  margin: 0 12px 8px;
+}
+#models {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+#models li {
+  padding: 4px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#models li:hover {
+  background: #1f242a;
+}
+#models li[aria-selected="true"] {
+  background: #2a3038;
+  color: var(--accent);
+}
+#count {
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--soft);
+  border-top: 1px solid var(--line);
+}
+main {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#note {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  margin: 0;
+  color: var(--soft);
+  pointer-events: none;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+footer label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+}
+#frame {
+  flex: 1;
+  min-width: 160px;
+}
+#frameText {
+  color: var(--soft);
+  min-width: 64px;
+}
+#height {
+  width: 84px;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: #1f242a;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+button {
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--soft);
+}
+button.main {
+  background: var(--accent);
+  color: #111;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

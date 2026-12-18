@@ -1,0 +1,4 @@
+# Formatting the way the code is written: ~100 columns, one-line `if let`
+# and short chains kept on one line rather than exploded into blocks.
+max_width = 100
+use_small_heuristics = "Max"

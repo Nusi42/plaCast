@@ -1,0 +1,34 @@
+{
+  "name": "placast",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "vite": "vite --port 1430 --strictPort",
+    "vite:build": "vite build",
+    "check": "node scripts/check-version.mjs && tsc --noEmit && node --test \"viewer/*.test.ts\" \"scripts/test/*.test.mjs\" && cargo clippy --all-targets && cargo test && node scripts/check-clean.mjs --all",
+    "check:clean": "node scripts/check-clean.mjs --all",
+    "clean": "cargo clean",
+    "check:version": "node scripts/check-version.mjs",
+    "check:shipped": "node scripts/check-shipped.mjs",
+    "gen:notices": "node scripts/gen-third-party-notices.mjs",
+    "release:win": "powershell -ExecutionPolicy Bypass -File scripts/release/release-win.ps1",
+    "release:win-dev": "powershell -ExecutionPolicy Bypass -File scripts/release/release-win-dev.ps1",
+    "release:publish": "powershell -ExecutionPolicy Bypass -File scripts/release/publish-release.ps1",
+    "release-notes:catchup": "powershell -ExecutionPolicy Bypass -File scripts/release/run-release-notes-catchup.ps1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5"
+  }
+}

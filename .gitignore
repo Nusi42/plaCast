@@ -1,0 +1,14 @@
+target/
+node_modules/
+dist/
+*.stl
+*.glb
+*.obj
+*.fbx
+*.unity3d
+__data
+# Built installers and their release manifests (docs/releasing.md).
+releases/
+# Generated at release (scripts/gen-third-party-notices.mjs); a dev build
+# gets an empty stand-in from build.rs.
+app/src-tauri/resources/

@@ -1,0 +1,20 @@
+[package]
+name = "placast"
+description = "Pick a character of the game installed on this PC, pose it, export it for a 3D printer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+gameart = { path = "../../crates/gameart" }
+# The native save and folder dialogs. Directly rather than through
+# tauri-plugin-dialog, which pins an older rfd than tauri itself allows.
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2.13", features = [] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
