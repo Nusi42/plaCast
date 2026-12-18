@@ -13,7 +13,9 @@ run.
 2. **What can be opened.** The client files a character under a bundle whose
    name starts with a number and `_`. `prefabs` lists the models such a
    bundle holds (the entries at the top of its container); low-detail copies
-   are left out. Showcase scenes are the bundles that start with
+   are left out. A bundle filed so that holds no model at all (its pictures
+   and sounds, or only a low-detail copy) is found when the list is made and
+   left out of it. Showcase scenes are the bundles that start with
    `scenePrefix` in `crates/gameart/showcase.json`.
    The list shows a character's name where the client keeps one: `names.rs`
    reads the game data the server sent, cached in Unity's folder below

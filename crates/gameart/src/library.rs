@@ -13,7 +13,7 @@ use crate::{ArtError, Result};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
@@ -26,7 +26,7 @@ const BASE_EXTENSION: &str = "unity3d";
 const RAW_SUFFIXES: [&str; 2] = [".ress", ".resource"];
 
 /// Raised when a saved listing of an older app cannot be used.
-const SAVED_FORMAT: u32 = 1;
+const SAVED_FORMAT: u32 = 2;
 /// Header reads are waits on the disk, so several run at once.
 const READERS: usize = 8;
 /// A lookup that fails looks again only when the listing is older than this.
@@ -40,6 +40,8 @@ pub struct Library {
     bundles: BTreeMap<String, PathBuf>,
     /// Inner file name (lower case) → the bundle file that holds it.
     inner: HashMap<String, PathBuf>,
+    /// The bundles filed like a model's that hold none (`models` leaves them out).
+    empty: BTreeSet<String>,
     stamp: [Option<SystemTime>; 2],
 }
 
@@ -137,7 +139,39 @@ impl Library {
                 .collect();
             readers.into_iter().flat_map(|r| r.join().unwrap_or_default()).collect()
         });
-        Ok(Self { format: SAVED_FORMAT, made: SystemTime::now(), bundles, inner, stamp })
+        let mut library = Self {
+            format: SAVED_FORMAT,
+            made: SystemTime::now(),
+            bundles,
+            inner,
+            empty: BTreeSet::new(),
+            stamp,
+        };
+        library.empty = library.without_model();
+        Ok(library)
+    }
+
+    /// The bundles filed under a number that hold no model (`prefabs` finds
+    /// none): their pictures and sounds, or only a low-detail copy. Every one
+    /// is opened, so this runs on several threads, once per listing. One that
+    /// cannot be read stays listed: opening it says why.
+    fn without_model(&self) -> BTreeSet<String> {
+        let named: Vec<&str> =
+            self.bundles.keys().map(String::as_str).filter(|n| is_model(n)).collect();
+        std::thread::scope(|s| {
+            let readers: Vec<_> = named
+                .chunks(named.len().div_ceil(READERS).max(1))
+                .map(|share| {
+                    s.spawn(|| {
+                        let empty = share.iter().filter(|n| {
+                            crate::stage::prefabs(self, n).is_ok_and(|found| found.is_empty())
+                        });
+                        empty.map(|n| (*n).to_owned()).collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            readers.into_iter().flat_map(|r| r.join().unwrap_or_default()).collect()
+        })
     }
 
     /// The listing saved in `file` where it still fits, else a new one,
@@ -168,10 +202,12 @@ impl Library {
         self.made.elapsed().is_ok_and(|age| age > FRESH)
     }
 
-    /// The bundles that may hold a character: the game files them under a
-    /// number and `_` (lower case, like every name here).
+    /// The bundles that hold a character: the game files them under a
+    /// number and `_` (lower case, like every name here); those that hold no
+    /// model are left out.
     pub fn models(&self) -> impl Iterator<Item = &str> {
-        self.bundles.keys().map(String::as_str).filter(|n| is_model(n))
+        let named = self.bundles.keys().map(String::as_str).filter(|n| is_model(n));
+        named.filter(|n| !self.empty.contains(*n))
     }
 
     /// The bundles whose name starts with `prefix`, in any case.
