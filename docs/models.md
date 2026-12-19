@@ -73,6 +73,10 @@ after their node.
   flicker where a flame stands (`fire`). Its colour, range and flicker are
   tuned by eye.
 - **What a model gives off** (eyes, runes, blades): `material.glow`.
+- **A sheen that turns with the eye** (`material.matCap`): where the
+  material asks for it, a dot of a small picture, chosen by where the
+  surface faces as the eye sees it, is added to the lit surface. It shows on
+  black too, so a part painted black may hold nothing else.
 
 ## Fire, lightning, sparks and smoke
 
@@ -93,7 +97,9 @@ after their node.
 - **Of a scene**: a material whose shader is neither in `shaders` nor in
   `effects`. A scene's own animations stand still.
 - **Of a model**: what a particle sets off; collisions; masks the game lays
-  over a part for its own glow or shadow.
+  over a part for its own glow or shadow. The masks for its glow stand on a
+  layer of their own (`maskLayer`), which the view leaves out whole: drawn,
+  they cover the body.
 - **Water and glass** bend a photographed room that the game hands its
   shaders while it runs. `beyond` in `effects.ts` stands in.
 

@@ -166,7 +166,7 @@ in vec3 facing;
 in vec4 tint;
 in vec2 where;
 in vec2 lit;
-uniform sampler2D map, normalMap, metalMap, lightMap, layer1, layer2;
+uniform sampler2D map, normalMap, metalMap, lightMap, layer1, layer2, matCap;
 uniform highp sampler2DShadow shadow;
 uniform mat4 fromLight;
 uniform float shadowStep;
@@ -185,6 +185,10 @@ uniform vec3 lampColor[${LAMPS}];
 uniform float lampWave[${LAMPS}];
 uniform vec3 glow;
 uniform vec3 glowColor[3];
+// The sheen's colour, and what the lit surface is multiplied by under it; 0 for none.
+uniform vec4 capColor;
+// The eye's tilt, as its cosine and sine: what turns a normal into the eye's.
+uniform vec2 tilt;
 uniform vec3 fogColor;
 uniform vec2 fogRange;
 out vec4 result;
@@ -228,11 +232,14 @@ vec3 litBy(vec3 l, vec3 n, vec3 v, vec3 base, vec3 shine, float metal, float pow
 }
 
 ${LEAN}
+// The normal the body was lit with.
+vec3 shaded;
 vec3 body(vec3 c) {
   vec3 n = normalize(facing);
   vec3 v = normalize(eye - at);
   if (dot(n, v) < 0.0 && !gl_FrontFacing) n = -n;
   if (has.y) n = leaned(n, dent(texture(normalMap, where)), where);
+  shaded = n;
   vec3 m = has.z ? texture(metalMap, where).rgb : vec3(0.0, 1.0, 0.3);
   // Red metal, green ambient shade, blue smooth.
   vec3 base = pow(c, vec3(2.2));
@@ -260,7 +267,15 @@ void main() {
   if (kind == ${DEPTH_ONLY}) return;
   vec4 c = has.x ? texture(map, where) : vec4(1);
   if (kind == BODY) {
-    result = vec4(body(c.rgb * color.rgb) + given(c.a), 1);
+    if (has.z && texture(metalMap, where).a < cutoff) discard;
+    vec3 lit = body(c.rgb * color.rgb);
+    if (capColor.a > 0.0) {
+      // The eye looks down by its tilt; the sheen's picture is placed by
+      // where the normal points as the eye sees it.
+      vec2 seen = vec2(shaded.x, tilt.x * shaded.y - tilt.y * shaded.z);
+      lit = lit * capColor.a + texture(matCap, seen * 0.5 + 0.5).r * capColor.rgb;
+    }
+    result = vec4(lit + given(c.a), 1);
     return;
   }
   if (kind == SHADE) {
@@ -290,7 +305,7 @@ void main() {
   result = vec4(c.rgb * a, a);
 }`;
 
-const MAPS = ["map", "normalMap", "metalMap", "lightMap", "layer1", "layer2"] as const;
+const MAPS = ["map", "normalMap", "metalMap", "lightMap", "layer1", "layer2", "matCap"] as const;
 /** Every picture the shaders read, each at the unit of its place here. */
 const UNITS = [...MAPS, "poses", "shadow"] as const;
 const EFFECT_UNITS = [...EFFECT_MAPS, "poses", "mirror"] as const;
@@ -616,9 +631,16 @@ export class Stage {
         shape,
         count: of.indices.len / 4,
         poses: of.skin && poses.get(of.skin.matrices.at)!,
-        maps: (m.effect?.maps ?? [m.map, m.normalMap, m.metalMap, m.lightMap, ...m.layers]).map(
-          map,
-        ),
+        maps: (
+          m.effect?.maps ?? [
+            m.map,
+            m.normalMap,
+            m.metalMap,
+            m.lightMap,
+            ...m.layers,
+            m.matCap?.map ?? null,
+          ]
+        ).map(map),
       };
     });
     const through = (p: Piece) => SEE_THROUGH.includes(p.of.material.kind);
@@ -933,6 +955,7 @@ export class Stage {
     const { from, view } = eye;
     gl.uniformMatrix4fv(this.uniform("view"), false, view);
     gl.uniform3fv(this.uniform("eye"), from);
+    gl.uniform2f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt));
     gl.uniform3fv(this.uniform("ambient"), mood.ambient.flat());
     const lights = Array.from({ length: LIGHTS }, (_, i) => mood.lights[i]);
     gl.uniform3fv(
@@ -1200,6 +1223,8 @@ export class Stage {
         m.glow?.second ?? 1,
       );
       if (m.glow) gl.uniform3fv(this.uniform("glowColor"), m.glow.colors.flat());
+      const cap = m.matCap;
+      gl.uniform4f(this.uniform("capColor"), ...(cap?.color ?? [0, 0, 0]), cap?.surface ?? 0);
       const fog = m.fog ? mood?.fog : null;
       gl.uniform2f(this.uniform("fogRange"), fog?.start ?? 0, fog?.end ?? 0);
       this.drawPart(p, this.body.at);

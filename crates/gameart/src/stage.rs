@@ -7,7 +7,8 @@ use crate::math::{self, Mat, IDENTITY};
 use crate::mesh::{self, Mesh};
 use crate::objects::class;
 use crate::pack::{
-    Effect, Fall, Fog, Glow, Lamp, Light, Material, Mood, Motion, Pack, Part, Skin, Span, Texture,
+    Effect, Fall, Fog, Glow, Lamp, Light, MatCap, Material, Mood, Motion, Pack, Part, Skin, Span,
+    Texture,
 };
 use crate::showcase::{showcase, Draw, Given, Look, Numbers, Showcase};
 use crate::sparks;
@@ -346,6 +347,19 @@ impl<'a> Builder<'a> {
             second: number(&names.glow.second, 1.0),
             colors: names.glow.colors.each_ref().map(shown),
         });
+        let mat_cap = (body && keyword(&names.mat_cap.keyword))
+            .then(|| picture(&names.mat_cap.map))
+            .flatten()
+            .map(|map| {
+                let [r, g, b] = shown(&names.mat_cap.color);
+                let strength = number(&names.mat_cap.strength, 1.0);
+                MatCap {
+                    map,
+                    color: [r * strength, g * strength, b * strength],
+                    surface: number(&names.mat_cap.surface, 1.0),
+                }
+            });
+        let cutout = kind == Draw::Cutout || (body && keyword(&names.cutout));
         let effect = look.filter(|_| kind == Draw::Effect).map(|e| {
             let one = |g: &Given<f32>| match g {
                 Given::Fixed(n) => *n,
@@ -399,8 +413,9 @@ impl<'a> Builder<'a> {
             light_high: light(number(&names.light_high, 1.0)),
             light_low: light(number(&names.light_low, 0.0)),
             glow,
+            mat_cap,
             effect,
-            cutoff: if kind == Draw::Cutout { number(&names.cutoff, 0.5) } else { 0.0 },
+            cutoff: if cutout { number(&names.cutoff, 0.5) } else { 0.0 },
             two_sided: body || number(&shader.cull_by, shader.cull) < 0.5,
             fog: number(&names.fog, 1.0) > 0.5,
             // A material without an order of its own is drawn in its shader's.
@@ -913,6 +928,9 @@ pub fn champion_in(library: &Library, bundle: &str, name: &str) -> Result<Pack> 
         nodes.iter().enumerate().map(|(i, n)| (key(&n.transform), i)).collect();
     let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
     for (at, node) in nodes.iter().enumerate() {
+        if node.layer == words.mask_layer {
+            continue;
+        }
         let lower = node.name.to_ascii_lowercase();
         let of = if says(&lower, &words.not_body) { Owner::Around } else { Owner::Body };
         let Some((renderer, r, mesh)) = drawn(&session, node)? else { continue };

@@ -362,6 +362,7 @@ export async function readGltf(
       lightHigh: 1,
       lightLow: 0,
       glow: null,
+      matCap: null,
       effect: null,
       cutoff: m.alphaCutoff ?? 0.5,
       twoSided: m.doubleSided ?? false,

@@ -36,6 +36,15 @@ pub struct Glow {
     pub colors: [[f32; 3]; 3],
 }
 
+/// A sheen that turns with the eye: the red of `map` at the view-space
+/// normal, times `color`, added to the lit surface times `surface`.
+#[derive(Debug, Serialize)]
+pub struct MatCap {
+    pub map: usize,
+    pub color: [f32; 3],
+    pub surface: f32,
+}
+
 /// What burns and glows. `maps`, `on` and `numbers` stand in the order the
 /// `showcase.json`'s `effects` lists them for the look.
 #[derive(Debug, Serialize)]
@@ -67,7 +76,10 @@ pub struct Material {
     pub light_low: f32,
     /// What the surface gives off where its picture's alpha is not 0.
     pub glow: Option<Glow>,
+    pub mat_cap: Option<MatCap>,
     pub effect: Option<Effect>,
+    /// What is left out below: on a cutout its picture's alpha, on a body its
+    /// metal picture's. 0 leaves out nothing.
     pub cutoff: f32,
     pub two_sided: bool,
     pub fog: bool,

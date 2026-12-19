@@ -20,6 +20,8 @@
   "notMove": ["death", "stun", "hit", "run", "sleep", "needreplace", "transformation", "summon"],
   "notIdle": ["aura", "metamorph", "transition", "vfx"],
   "notBody": ["vfx", "aura", "_fx"],
+  "_maskLayerComment": "The layer of a champion's objects that only feed the game's own glow: bloom masks, glowing copies of eyes and weapons, and pieces that hide others (Cull, _hidden). The champion camera does not show it; another pass blurs it into a halo, which the view does not make. Found by the object names on it across every model.",
+  "maskLayer": 30,
   "_fireComment": "A scene material with a fire word in its name, and no word of notFire, is a flame. The scenes hold no lamp for them (only four scenes hold a point light at all); the view lets a light of its own flicker there.",
   "fire": ["fire"],
   "notFire": ["dust"],
@@ -73,6 +75,16 @@
       "second": "_SecondRange",
       "colors": ["_StartColor", "_MidleColor", "_EndColor"]
     },
+    "matCap": {
+      "_comment": "A body material's sheen that turns with the eye, read off the compiled shader: on only with the keyword. The view-space normal's x and y, halved and lifted by one half, place a dot on `map`; its red times `color` times `strength` is added to the lit surface, which is first multiplied by `surface`. It is added on black too: a part painted black under it shows only this sheen.",
+      "keyword": "MATCAP",
+      "map": "_MatCap",
+      "color": "_MatCapColor",
+      "strength": "_KillMatCap",
+      "surface": "_KillColor"
+    },
+    "_cutoutComment": "A body material with this keyword leaves out where its metal picture's alpha is below `cutoff`. Without the keyword `cutoff` means nothing on a body, whatever its number.",
+    "cutout": "CUTOUT",
     "cutoff": "_Cutoff",
     "fog": "_unityFog"
   },

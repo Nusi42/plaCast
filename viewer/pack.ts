@@ -40,7 +40,12 @@ export type PackMaterial = {
   lightLow: number;
   /** What the surface gives off where its picture's alpha is not 0. */
   glow: { strength: number; first: number; second: number; colors: [Vec3, Vec3, Vec3] } | null;
+  /** A sheen that turns with the eye: the red of `map` at the view-space
+   *  normal, times `color`, added to the lit surface times `surface`. */
+  matCap: { map: number; color: Vec3; surface: number } | null;
   effect: PackEffect | null;
+  /** What is left out below: on a cutout its picture's alpha, on a body its
+   *  metal picture's. 0 leaves out nothing. */
   cutoff: number;
   twoSided: boolean;
   fog: boolean;

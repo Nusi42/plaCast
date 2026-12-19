@@ -32,6 +32,8 @@ pub struct Showcase {
     /// In the name of a clip that is no move of a fight worth showing.
     pub not_move: Vec<String>,
     pub not_body: Vec<String>,
+    /// The layer of a champion's objects that only feed the game's glow.
+    pub mask_layer: u32,
     /// In the name of a scene's flame material, and what is none after all.
     pub fire: Vec<String>,
     pub not_fire: Vec<String>,
@@ -226,6 +228,18 @@ pub struct ShowcaseGlow {
     pub colors: [String; 3],
 }
 
+/// A champion's sheen that turns with the eye.
+#[derive(Debug, Deserialize)]
+pub struct ShowcaseMatCap {
+    /// The material's keyword that switches it on.
+    pub keyword: String,
+    pub map: String,
+    pub color: String,
+    pub strength: String,
+    /// What the lit surface is multiplied by under it.
+    pub surface: String,
+}
+
 /// The material properties the 3D view reads.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -248,6 +262,9 @@ pub struct ShowcaseMaterial {
     pub layers: Vec<ShowcaseLayer>,
     pub light_low: String,
     pub glow: ShowcaseGlow,
+    pub mat_cap: ShowcaseMatCap,
+    /// The keyword that lets a body leave out what is below `cutoff`.
+    pub cutout: String,
     pub cutoff: String,
     pub fog: String,
 }
