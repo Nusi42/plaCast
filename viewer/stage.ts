@@ -185,10 +185,12 @@ uniform vec3 lampColor[${LAMPS}];
 uniform float lampWave[${LAMPS}];
 uniform vec3 glow;
 uniform vec3 glowColor[3];
-// The sheen's colour, and what the lit surface is multiplied by under it; 0 for none.
+// Whether a body has a sheen; its colour, and what the lit surface is multiplied by under it.
+uniform bool capped;
 uniform vec4 capColor;
-// The eye's tilt, as its cosine and sine: what turns a normal into the eye's.
-uniform vec2 tilt;
+// The eye's tilt, as its cosine and sine, and -1 for a mirror's eye, which sees
+// heights upside down: what turns a normal into the eye's.
+uniform vec3 tilt;
 uniform vec3 fogColor;
 uniform vec2 fogRange;
 out vec4 result;
@@ -264,15 +266,18 @@ vec3 body(vec3 c) {
 }
 
 void main() {
+  // A body leaves out what its metal picture's alpha puts below the cutoff,
+  // in its shadow too (that pass leaves the cutoff 0 for any other kind).
+  if ((kind == BODY || kind == ${DEPTH_ONLY}) && has.z && texture(metalMap, where).a < cutoff)
+    discard;
   if (kind == ${DEPTH_ONLY}) return;
   vec4 c = has.x ? texture(map, where) : vec4(1);
   if (kind == BODY) {
-    if (has.z && texture(metalMap, where).a < cutoff) discard;
     vec3 lit = body(c.rgb * color.rgb);
-    if (capColor.a > 0.0) {
+    if (capped) {
       // The eye looks down by its tilt; the sheen's picture is placed by
       // where the normal points as the eye sees it.
-      vec2 seen = vec2(shaded.x, tilt.x * shaded.y - tilt.y * shaded.z);
+      vec2 seen = vec2(shaded.x, tilt.x * tilt.z * shaded.y - tilt.y * shaded.z);
       lit = lit * capColor.a + texture(matCap, seen * 0.5 + 0.5).r * capColor.rgb;
     }
     result = vec4(lit + given(c.a), 1);
@@ -314,7 +319,7 @@ const EFFECT_UNITS = [...EFFECT_MAPS, "poses", "mirror"] as const;
 const SEE_THROUGH: PackPart["material"]["kind"][] = ["clear", "shade", "effect"];
 
 /** Where the eye is, how far it looks down, and what it makes of a point. */
-type Eyed = { from: Vec3; tilt: number; view: number[] };
+type Eyed = { from: Vec3; tilt: number; view: number[]; mirror?: boolean };
 
 /** How much smaller than the view the picture under the ice is, each way, and
  *  how near to the ice the eye may come for one. */
@@ -329,7 +334,7 @@ export function mirrored({ from, tilt, view }: Eyed, at: number): Eyed {
   const share = 1.2;
   const plane = [0, share, 0, -share * at];
   const deep = over.map((v, i) => (i % 4 === 2 ? plane[i >> 2]! - over[i + 1]! : v));
-  return { from: [from[0], 2 * at - from[1], from[2]], tilt: -tilt, view: deep };
+  return { from: [from[0], 2 * at - from[1], from[2]], tilt: -tilt, view: deep, mirror: true };
 }
 
 /** A program, and where its numbers go. */
@@ -955,7 +960,7 @@ export class Stage {
     const { from, view } = eye;
     gl.uniformMatrix4fv(this.uniform("view"), false, view);
     gl.uniform3fv(this.uniform("eye"), from);
-    gl.uniform2f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt));
+    gl.uniform3f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt), eye.mirror ? -1 : 1);
     gl.uniform3fv(this.uniform("ambient"), mood.ambient.flat());
     const lights = Array.from({ length: LIGHTS }, (_, i) => mood.lights[i]);
     gl.uniform3fv(
@@ -1215,7 +1220,9 @@ export class Stage {
       gl.uniform4fv(this.uniform("color"), m.color);
       gl.uniform4fv(this.uniform("place"), m.mapPlace);
       gl.uniform2f(this.uniform("light"), m.lightHigh, m.lightLow);
-      gl.uniform1f(this.uniform("cutoff"), m.cutoff);
+      // Only a body's cutoff counts in a shadow: there its kind is unknown.
+      const cuts = as !== DEPTH_ONLY || m.kind === "body";
+      gl.uniform1f(this.uniform("cutoff"), cuts ? m.cutoff : 0);
       gl.uniform3f(
         this.uniform("glow"),
         m.glow?.strength ?? 0,
@@ -1224,6 +1231,7 @@ export class Stage {
       );
       if (m.glow) gl.uniform3fv(this.uniform("glowColor"), m.glow.colors.flat());
       const cap = m.matCap;
+      gl.uniform1i(this.uniform("capped"), cap && p.maps[6] ? 1 : 0);
       gl.uniform4f(this.uniform("capColor"), ...(cap?.color ?? [0, 0, 0]), cap?.surface ?? 0);
       const fog = m.fog ? mood?.fog : null;
       gl.uniform2f(this.uniform("fogRange"), fog?.start ?? 0, fog?.end ?? 0);
