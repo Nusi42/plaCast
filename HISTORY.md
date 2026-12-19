@@ -1,6 +1,14 @@
 # plaCast Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.9.2 — 2026-12-20
+
+- **Fixed: Extra shapes covered parts of some characters,** such as solid copies over glowing eyes or weapons. They are now left out, so the body shows and they are no longer exported.
+- **Fixed: Some surfaces of game characters looked flat or plain black in the view.** They now have their sheen, which changes as you turn the figure.
+- **Fixed: Some characters showed solid areas in the view where there should be gaps.** These areas are now cut away, and so are their shadows.
+
+🎬 "All right, Mr. DeMille, I'm ready for my close-up." — Sunset Boulevard (1950)
+
 ## v0.9.1 — 2026-12-18
 
 - **New: Print characters from your own game.** plaCast reads the models, animations and showcase scenes of RAID: Shadow Legends installed on your PC, and only reads them. It finds the game by itself, or you pick it with **Game folder…**.
