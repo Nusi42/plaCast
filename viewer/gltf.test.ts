@@ -1,13 +1,14 @@
 import { posed, posedParts } from "./export.ts";
 import { glb, png, readGltf } from "./gltf.ts";
-import type { PackMaterial, PackPart } from "./pack.ts";
+import type { PackMaterial } from "./pack.ts";
 import { base } from "./print.ts";
 
 function ok(cond: boolean, what: string): void {
   if (!cond) throw new Error(`FAIL: ${what}`);
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-5;
-const decode = async () => ({ width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) });
+const decode = () =>
+  Promise.resolve({ width: 1, height: 1, data: new Uint8Array([255, 0, 0, 255]) });
 const bytesOf = (a: ArrayBufferView) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 
 // A node that moves one along x within a second, holding one triangle.
@@ -66,7 +67,7 @@ const material = {
   map: null,
   twoSided: false,
 } as unknown as PackMaterial;
-const parts = posedParts(pack, 0).map((p) => ({ ...p, part: { ...p.part, material } as PackPart }));
+const parts = posedParts(pack, 0).map((p) => ({ ...p, part: { ...p.part, material } }));
 const file = glb(pack, parts, { scale: 1000, shift: [0, 0, 0] }, new Map(), [
   { name: "base", triangles: base(25) },
 ]);

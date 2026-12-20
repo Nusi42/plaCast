@@ -60,7 +60,7 @@ export function posedParts(
           const [a, b, c] = [matrices[row]!, matrices[row + 1]!, matrices[row + 2]!];
           points[v * 3 + r]! += w * (a * x + b * y + c * z + matrices[row + 3]!);
           if (normals) {
-            const [p, q, s] = [turned![v * 3]!, turned![v * 3 + 1]!, turned![v * 3 + 2]!];
+            const [p, q, s] = [turned[v * 3]!, turned[v * 3 + 1]!, turned[v * 3 + 2]!];
             normals[v * 3 + r]! += w * (a * p + b * q + c * s);
           }
         }

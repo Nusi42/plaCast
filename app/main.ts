@@ -267,7 +267,9 @@ async function exportModel(): Promise<void> {
     if (wall) {
       say("Making it solid… This takes a few seconds.");
       // Lets the note show before the work holds the page.
-      await new Promise((done) => setTimeout(done, 30));
+      await new Promise((done) => {
+        setTimeout(done, 30);
+      });
       body = printable(body, wall);
     }
     const objects = [{ name: modelName, triangles: body }, ...plate];

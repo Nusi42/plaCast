@@ -29,12 +29,15 @@ function played(
 }
 
 const run = played(motions, 120, () => 0);
-ok(run.slice(0, 4).join() === "0,0,0,1", `three rounds of standing, then another idle: ${run}`);
+ok(
+  run.slice(0, 4).join() === "0,0,0,1",
+  `three rounds of standing, then another idle: ${run.join()}`,
+);
 const others = run.filter((m) => m > 0);
 ok(others.length > 5, "other idles keep coming");
 ok(
   others.every((m, i) => m !== others[i + 1]),
-  `never the same one twice in a row: ${others}`,
+  `never the same one twice in a row: ${others.join()}`,
 );
 ok(
   run.every((m, i) => m === 0 || run[i + 1] === undefined || run[i + 1] === 0),

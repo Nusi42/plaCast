@@ -81,7 +81,7 @@ export function poseAt(
   if (!now || now.seconds <= 0) return { from: 0, to: 0, between: 0 };
   if (at >= now.seconds && motions[next]) {
     const between = (at - now.seconds) / BRIDGE;
-    return { from: now.first + now.frames - 1, to: motions[next]!.first, between };
+    return { from: now.first + now.frames - 1, to: motions[next].first, between };
   }
   const step = (at / now.seconds) * now.frames;
   const pose = Math.min(Math.floor(step), now.frames - 1);

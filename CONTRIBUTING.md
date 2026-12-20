@@ -7,7 +7,7 @@ Thank you for helping.
 - Open an issue first for anything larger than a small fix, so the approach
   can be agreed on.
 - Set up as the README's "Development" says. `npm ci` turns on the git hooks.
-- Run `npm run check` before you push: types, tests, clippy, the Rust tests
+- Run `npm run check` before you push: types, lint, tests, clippy, the Rust tests
   and the content guard. A change comes with its test and its doc
   (`docs/models.md` for how a model is read and exported, the README for what
   a user sees).

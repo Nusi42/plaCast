@@ -89,7 +89,7 @@ const about = (axis: Vec3, angle: number, v: Vec3): Vec3 => {
   const along = (axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2]) * (1 - c);
   return add(add(times(v, c), cross(axis, v), s), axis, along);
 };
-const [X, Y, Z]: Vec3[] = [
+const [X, Y, Z]: [Vec3, Vec3, Vec3] = [
   [1, 0, 0],
   [0, 1, 0],
   [0, 0, 1],

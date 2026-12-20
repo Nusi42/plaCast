@@ -101,7 +101,7 @@ this PC; until then it shows the names of the files.
 npm ci
 npm run dev       # the app, built and started
 npm run build     # an installer in target/release/bundle
-npm run check     # types, tests, clippy, Rust tests, the commit guard
+npm run check     # types, lint, tests, clippy, Rust tests, the commit guard
 node scripts/readme-shots.mjs <folder>   # the pictures above
 npm run release:win                      # a release: docs/releasing.md
 ```

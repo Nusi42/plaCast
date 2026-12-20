@@ -3,11 +3,16 @@
 // In: any GLB (or a .gltf that carries its data) as a pack, its animations
 // baked to poses, so that plaCast shows and prints models of every source.
 
+// A glTF's JSON is read untyped (`Json` below) and checked field by field
+// where it is used, so the no-unsafe rules would flag every read of it.
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return -- the glTF JSON is untyped by design, see above */
+
 import { type Posed, posed } from "./export.ts";
 import type { Motion, Pack, PackMaterial, PackPart, PackTexture, Span, Vec3 } from "./pack.ts";
 import { crc32, type Placing } from "./print.ts";
 
 // The file is read as it comes: its shape is checked where it is used.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a glTF is any JSON a tool wrote; typing every extension would be a schema of its own
 type Json = Record<string, any>;
 
 const FLOAT = 5126;
@@ -385,12 +390,12 @@ export async function readGltf(
   const world = (moved: Map<number, { t?: number[]; r?: number[]; s?: number[] }>): Mat[] => {
     const out: (Mat | null)[] = nodes.map(() => null);
     const of = (i: number): Mat => {
-      if (out[i]) return out[i]!;
+      if (out[i]) return out[i];
       const b = rest[i]!;
       const m = moved.get(i);
       const local = b.m && !m ? b.m : compose(m?.t ?? b.t, m?.r ?? b.r, m?.s ?? b.s);
       out[i] = parent[i]! < 0 ? local : times(of(parent[i]!), local);
-      return out[i]!;
+      return out[i];
     };
     return nodes.map((_, i) => of(i));
   };

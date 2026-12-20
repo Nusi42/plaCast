@@ -938,7 +938,7 @@ export class Stage {
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
       this.mirror = { map, depth, into, size };
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.mirror!.into);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.mirror.into);
     gl.viewport(0, 0, ...size);
     // A mirror turns every triangle around.
     gl.frontFace(gl.CW);
@@ -1244,7 +1244,9 @@ export class Stage {
   async picture(): Promise<Uint8Array> {
     this.shown = [];
     this.draw();
-    const blob = await new Promise<Blob | null>((r) => this.canvas.toBlob(r, "image/png"));
+    const blob = await new Promise<Blob | null>((r) => {
+      this.canvas.toBlob(r, "image/png");
+    });
     if (!blob) throw new Error("the picture came out empty");
     return new Uint8Array(await blob.arrayBuffer());
   }
