@@ -89,6 +89,18 @@ export function masterOf(root) {
 }
 
 /**
+ * Whether a remote URL leads into a master: a local path to a checkout marked
+ * as one. Nothing pushes there; the master fetches instead.
+ *
+ * @param {string} root the pushing checkout
+ * @param {string} url the remote's URL
+ * @returns {boolean}
+ */
+export function isMasterUrl(root, url) {
+  return isLocalUrl(url) && isMaster(localPath(root, url), {});
+}
+
+/**
  * The role of the checkout at `root`.
  *
  * @param {string} root
@@ -241,12 +253,21 @@ export const FULL_CHECK = {
  * What a push runs, or why it is refused.
  *
  * @param {{ role: "master" | "work" | "plain", url: string,
- *   refs: { localRef: string, remoteRef: string }[], master?: string }} push
+ *   refs: { localRef: string, remoteRef: string }[], master?: string,
+ *   intoMaster?: boolean }} push
  *   `master`: the master's path, named in a work folder's refusal
+ *   `intoMaster`: the remote is a master ({@link isMasterUrl}), refused for every role
  * @returns {{ steps: PushStep[] } | { refusal: string }}
  */
-export function pushPlan({ role, url, refs, master = "<master>" }) {
+export function pushPlan({ role, url, refs, master = "<master>", intoMaster = false }) {
   const local = isLocalUrl(url);
+  if (intoMaster) {
+    return {
+      refusal:
+        `nothing pushes into the master (${url}): it fetches a branch itself.\n` +
+        "Push to a sibling work folder, or let the master fetch this one.",
+    };
+  }
   if (role === "plain") return { steps: [LINEAR, FULL_CHECK] };
   if (role === "work") {
     if (local) return { steps: [MESSAGES, LINEAR, FULL_CHECK] };

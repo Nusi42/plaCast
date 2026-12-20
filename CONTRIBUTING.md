@@ -48,6 +48,9 @@ no-merge check and `npm run check`. The maintainer keeps more checkouts:
   folder, after the identity, the message rule, the no-merge check and
   `npm run check`.
 
+Nothing pushes into the master, not even by its path: a push whose remote is
+a local path to a marked master is refused for every checkout.
+
 `node scripts/checkout-role.mjs role` prints a checkout's role. The pre-push
 hook (`scripts/pre-push.mjs`, decided in `scripts/lib/push-plan.mjs`) refuses
 every other push and names the command to use. Never push with

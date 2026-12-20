@@ -16,6 +16,7 @@ import {
   MESSAGES,
   checkoutRole,
   isLocalUrl,
+  isMasterUrl,
   masterOf,
   parsePushLines,
   publishCommand,
@@ -199,6 +200,31 @@ test("the role comes from .env.local or the environment and from origin, never f
     // A network origin is never a master.
     git(work, ["remote", "set-url", "origin", NETWORK_URL]);
     assert.equal(checkoutRole(work, env), "plain");
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("nothing pushes into the master, whatever the role", () => {
+  for (const role of /** @type {const} */ (["work", "plain", "master"])) {
+    const plan = pushPlan({ role, url: "C:\\m", refs: [MAIN], intoMaster: true });
+    assert.ok("refusal" in plan, role);
+    assert.match(plan.refusal, /nothing pushes into the master/);
+  }
+});
+
+test("a local URL leads into the master only when that checkout is marked", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "placast-into-"));
+  try {
+    const master = path.join(base, "master");
+    fs.mkdirSync(master);
+    const work = path.join(base, "work");
+    fs.mkdirSync(work);
+    assert.equal(isMasterUrl(work, master), false);
+    fs.writeFileSync(path.join(master, LOCAL_ENV), `${ROLE_KEY}=master\n`);
+    assert.equal(isMasterUrl(work, master), true);
+    assert.equal(isMasterUrl(work, "../master"), true);
+    assert.equal(isMasterUrl(work, NETWORK_URL), false);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

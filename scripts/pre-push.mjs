@@ -19,6 +19,7 @@ import {
   REMOTE_OPTION,
   checkoutRole,
   isConfiguredRemote,
+  isMasterUrl,
   masterOf,
   parsePushLines,
   pushPlan,
@@ -40,6 +41,7 @@ function main(argv) {
     url,
     refs: parsePushLines(input),
     master: masterOf(root),
+    intoMaster: isMasterUrl(root, url),
   });
   // Only a configured remote has remote-tracking branches to leave out.
   const named = isConfiguredRemote(root, remote) ? [REMOTE_OPTION, remote] : [];
