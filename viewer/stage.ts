@@ -188,9 +188,12 @@ uniform vec3 glowColor[3];
 // Whether a body has a sheen; its colour, and what the lit surface is multiplied by under it.
 uniform bool capped;
 uniform vec4 capColor;
-// The eye's tilt, as its cosine and sine, and -1 for a mirror's eye, which sees
-// heights upside down: what turns a normal into the eye's.
-uniform vec3 tilt;
+// The eye's tilt, as its cosine and sine: what turns a normal into the eye's.
+// A vec2, as the vertex shaders that link with this one declare it
+// (viewer/fall.ts): a uniform's type must match across the stages.
+uniform vec2 tilt;
+// -1 for a mirror's eye, which sees heights upside down; 1 otherwise.
+uniform float flip;
 uniform vec3 fogColor;
 uniform vec2 fogRange;
 out vec4 result;
@@ -277,7 +280,7 @@ void main() {
     if (capped) {
       // The eye looks down by its tilt; the sheen's picture is placed by
       // where the normal points as the eye sees it.
-      vec2 seen = vec2(shaded.x, tilt.x * tilt.z * shaded.y - tilt.y * shaded.z);
+      vec2 seen = vec2(shaded.x, tilt.x * flip * shaded.y - tilt.y * shaded.z);
       lit = lit * capColor.a + texture(matCap, seen * 0.5 + 0.5).r * capColor.rgb;
     }
     result = vec4(lit + given(c.a), 1);
@@ -960,7 +963,8 @@ export class Stage {
     const { from, view } = eye;
     gl.uniformMatrix4fv(this.uniform("view"), false, view);
     gl.uniform3fv(this.uniform("eye"), from);
-    gl.uniform3f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt), eye.mirror ? -1 : 1);
+    gl.uniform2f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt));
+    gl.uniform1f(this.uniform("flip"), eye.mirror ? -1 : 1);
     gl.uniform3fv(this.uniform("ambient"), mood.ambient.flat());
     const lights = Array.from({ length: LIGHTS }, (_, i) => mood.lights[i]);
     gl.uniform3fv(
