@@ -29,7 +29,14 @@ const TEXT =
 // The app's icons, and the README's pictures (made by scripts/readme-shots.mjs from
 // free models, never from a game).
 const ICONS = /^(app\/src-tauri\/icons|docs\/media)\/[^/]+\.(png|ico|icns)$/;
-const NAMED = new Set(["LICENSE", "Cargo.lock", "package-lock.json", "pre-commit", "commit-msg"]);
+const NAMED = new Set([
+  "LICENSE",
+  "Cargo.lock",
+  "package-lock.json",
+  "pre-commit",
+  "commit-msg",
+  "pre-push",
+]);
 const LOCKS = new Set(["Cargo.lock", "package-lock.json"]);
 const MAX = 512 * 1024;
 

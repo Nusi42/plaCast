@@ -12,3 +12,5 @@ releases/
 # Generated at release (scripts/gen-third-party-notices.mjs); a dev build
 # gets an empty stand-in from build.rs.
 app/src-tauri/resources/
+# The checkout's role (scripts/lib/checkout-role.mjs): never committed.
+.env.local

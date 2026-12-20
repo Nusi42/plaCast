@@ -16,6 +16,43 @@ Thank you for helping.
   [Conventional Commit](https://www.conventionalcommits.org/) of at most 72
   characters, for example `fix(view): keep the base under the feet`.
 
+## Commit messages
+
+Conventional Commits in plain English: `<type>(<scope>): <summary>`, a type
+of feat, fix, perf, refactor, test, docs, build, ci, chore, style or revert,
+an optional lower-case scope, an imperative summary, the whole subject at
+most 72 characters and without a closing period. A blank line, then a body
+that says what changed and why. No session trailer and no claude.ai link.
+The commit-msg hook (`scripts/check-commit-msg.mjs`, rule in
+`scripts/lib/commit-message.mjs`) checks it.
+
+## Checkouts and pushes
+
+`main` is a straight line: branches are combined by rebasing onto `main` and
+a fast-forward, never with a merge commit. GitHub's ruleset on `main` refuses
+a force push, a deletion and a merge commit, for everyone.
+
+A contributor's clone is **plain**: its pushes run the pre-push hook's
+no-merge check and `npm run check`. The maintainer keeps more checkouts:
+
+- **The master** is the only checkout that publishes. It is marked by
+  `PLACAST_CHECKOUT_ROLE=master` in its gitignored `.env.local`
+  (`npm run guard-master` writes it and turns the hooks on). It pushes only
+  `main` and release tags (`v<semver>`) to its `origin`, GitHub:
+  `git push origin main`. It builds nothing then: every pushed commit must
+  carry the public identity (`scripts/lib/identity.mjs`) and a message by the
+  rule, no merge commit, and every tracked file passes the content guard.
+- **A work folder**'s `origin` is the master's path, with a push URL that
+  leads nowhere (`git remote set-url --push origin no-push-pull-from-the-master`),
+  so the master fetches its branch instead. It pushes only to a sibling work
+  folder, after the identity, the message rule, the no-merge check and
+  `npm run check`.
+
+`node scripts/checkout-role.mjs role` prints a checkout's role. The pre-push
+hook (`scripts/pre-push.mjs`, decided in `scripts/lib/push-plan.mjs`) refuses
+every other push and names the command to use. Never push with
+`--no-verify`: fix the finding.
+
 ## No game content, ever
 
 plaCast ships code only. Everything it shows is read from the user's own

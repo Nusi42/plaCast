@@ -4,7 +4,8 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks",
+    "prepare": "node scripts/checkout-role.mjs hooks",
+    "guard-master": "node scripts/checkout-role.mjs guard-master",
     "dev": "tauri dev",
     "build": "tauri build",
     "vite": "vite --port 1430 --strictPort",

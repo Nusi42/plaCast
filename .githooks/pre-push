@@ -1,0 +1,6 @@
+#!/bin/sh
+# The pre-push hook (scripts/pre-push.mjs, CONTRIBUTING.md): chooses the checks
+# from the checkout's role and the remote's URL. Only the master publishes;
+# a work folder pushes to a sibling; every other combination is refused.
+# Never bypass with --no-verify: fix the finding instead.
+exec node "$(dirname "$0")/../scripts/pre-push.mjs" "$@"
