@@ -1,6 +1,12 @@
 # plaCast Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.9.3 — 2026-12-20
+
+- **Fixed: The view stayed empty and showed no figure at all** in version 0.9.2. Your figures are drawn again.
+
+🎬 "Here's looking at you, kid." — Casablanca (1942)
+
 ## v0.9.2 — 2026-12-20
 
 - **Fixed: Extra shapes covered parts of some characters,** such as solid copies over glowing eyes or weapons. They are now left out, so the body shows and they are no longer exported.
