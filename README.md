@@ -99,9 +99,11 @@ this PC; until then it shows the names of the files.
 
 ```sh
 npm ci
+npx playwright install chromium   # once: the browser the viewer tests draw in
 npm run dev       # the app, built and started
 npm run build     # an installer in target/release/bundle
-npm run check     # types, lint, tests, clippy, Rust tests, the commit guard
+npm run check     # types, lint, tests, clippy, Rust tests, viewer tests, the commit guard
+npm run test:view # the viewer tests alone
 node scripts/readme-shots.mjs <folder>   # the pictures above
 npm run release:win                      # a release: docs/releasing.md
 ```
@@ -109,7 +111,9 @@ npm run release:win                      # a release: docs/releasing.md
 - `crates/gameart`: reads the bundles and writes a pack (`docs/models.md`).
 - `viewer/`: draws a pack with WebGL 2, reads glTF, makes the solid and
   writes the files. Plain TypeScript with no dependencies; its tests run with
-  `node --test`.
+  `node --test`, and those that draw run in Chromium (`tests/view.spec.ts`):
+  made-up packs (`tests/packs.ts`) on a harness page (`tests/view/`), counted
+  by colour.
 - `app/`: the Tauri app around both.
 
 ## License

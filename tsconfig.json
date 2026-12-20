@@ -17,5 +17,5 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
-  "include": ["viewer", "app/*.ts", "vite.config.ts"]
+  "include": ["viewer", "app/*.ts", "tests", "vite.config.ts", "playwright.config.ts"]
 }

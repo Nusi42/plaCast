@@ -10,8 +10,9 @@
     "build": "tauri build",
     "vite": "vite --port 1430 --strictPort",
     "vite:build": "vite build",
-    "check": "node scripts/check-version.mjs && tsc --noEmit && eslint . && node --test \"viewer/*.test.ts\" \"scripts/test/*.test.mjs\" && cargo clippy --all-targets && cargo test && node scripts/check-clean.mjs --all",
+    "check": "node scripts/check-version.mjs && tsc --noEmit && eslint . && node --test \"viewer/*.test.ts\" \"scripts/test/*.test.mjs\" && cargo clippy --all-targets && cargo test && playwright test && node scripts/check-clean.mjs --all",
     "lint": "eslint .",
+    "test:view": "playwright test",
     "check:clean": "node scripts/check-clean.mjs --all",
     "clean": "cargo clean",
     "check:version": "node scripts/check-version.mjs",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",

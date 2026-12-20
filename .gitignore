@@ -14,3 +14,7 @@ releases/
 app/src-tauri/resources/
 # The checkout's role (scripts/lib/checkout-role.mjs): never committed.
 .env.local
+
+# Playwright output (npm run test:view).
+test-results/
+playwright-report/

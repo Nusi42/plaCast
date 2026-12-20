@@ -7,11 +7,24 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
 
-const TYPED = ["viewer/**/*.ts", "app/**/*.ts", "vite.config.ts"];
+const TYPED = [
+  "viewer/**/*.ts",
+  "app/**/*.ts",
+  "tests/**/*.ts",
+  "vite.config.ts",
+  "playwright.config.ts",
+];
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/**", "target/**", "dist/**", "**/*.d.ts"],
+    ignores: [
+      "node_modules/**",
+      "target/**",
+      "dist/**",
+      "**/*.d.ts",
+      "test-results/**",
+      "playwright-report/**",
+    ],
   },
 
   js.configs.recommended,
