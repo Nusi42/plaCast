@@ -21,6 +21,7 @@ pub fn showcase() -> &'static Showcase {
 pub struct Showcase {
     pub install: Install,
     pub names: Names,
+    pub looks: Looks,
     /// The start of every showcase scene's bundle name.
     pub scene_prefix: String,
     pub idle_word: String,
@@ -66,6 +67,14 @@ pub struct Names {
     pub key_end: String,
     /// In a model's bundle name, before her type id.
     pub id_mark: String,
+}
+
+/// The keys of a character's looks in that game data (`_looksComment`).
+#[derive(Debug, Clone, Deserialize)]
+pub struct Looks {
+    pub skins: String,
+    pub model: String,
+    pub scene: String,
 }
 
 /// The fields of the game's script that lets snow and leaves fall

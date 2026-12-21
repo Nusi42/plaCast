@@ -22,7 +22,9 @@ run.
    `LocalLow`, and matches a name to the type id in the bundle's name
    (`names` in `showcase.json`). The names are in the player's language and
    stay in memory. Where that file is missing or changed shape, the list shows
-   bundle names.
+   bundle names. The same file says which model each form of a character is and
+   which scene she has of her own: `looks` (`names.rs`) answers it by type id,
+   for an app that goes by characters instead of bundles.
 3. **What is read.** `stage.rs` picks the standing pose, the other idles and
    the moves, the body's parts and their pictures, and works out every frame's
    bone matrices. A clip turns a bone by a quaternion or by degrees in one of

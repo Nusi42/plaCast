@@ -13,6 +13,12 @@
     "keyEnd": "#static",
     "idMark": "_id"
   },
+  "_looksComment": "The same file says how each character looks: her record holds her name's key, then per form a map under `skins` whose first entry is her default look, with the name of her model under `model` and, where she does not stand in her faction's scene, the name of her own under `scene`. Checked against the running game: the same for all 1061 characters (12.00.0).",
+  "looks": {
+    "skins": "vi",
+    "model": "mu",
+    "scene": "sn"
+  },
   "scenePrefix": "HeroShowcase",
   "idleWord": "idle",
   "showcaseWord": "_hw",

@@ -25,7 +25,7 @@ mod value;
 
 pub use install::{find_game, is_game};
 pub use library::Library;
-pub use names::{names, type_id};
+pub use names::{looks, names, type_id, LookOf};
 pub use pack::{Material, Pack, Part};
 pub use showcase::{showcase, Draw, Look, Showcase};
 pub use stage::{champion, champion_in, prefabs, scene};

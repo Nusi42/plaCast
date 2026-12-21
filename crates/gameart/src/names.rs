@@ -1,9 +1,11 @@
-//! The characters' names in the player's language. The client keeps the game
-//! data its server sends in Unity's data folder of this Windows user
-//! (`%LOCALAPPDATA%Low/<company>/<product>`); `names` of `showcase.json` says
-//! where in it and how a name is keyed. Read the moment the list is shown,
-//! held in memory, never written anywhere. Where any of it is missing or in a
-//! shape this does not know, there are no names and the list shows bundles.
+//! The characters' names in the player's language, and which models and scene
+//! are theirs. The client keeps the game data its server sends in Unity's data
+//! folder of this Windows user (`%LOCALAPPDATA%Low/<company>/<product>`);
+//! `names` and `looks` of `showcase.json` say where in it and how they are
+//! keyed. So a character the game adds is known without a new version of this
+//! crate. Read the moment they are asked for, held in memory, never written
+//! anywhere. Where any of it is missing or in a shape this does not know,
+//! there are none and the list shows bundles.
 
 use crate::showcase::showcase;
 use std::collections::HashMap;
@@ -11,16 +13,30 @@ use std::path::{Path, PathBuf};
 
 /// Type id → name, from the client's newest copy of the game data.
 pub fn names(build: &Path) -> HashMap<u32, String> {
-    let Some(file) = company_folder(build).and_then(|c| newest(&c)) else {
-        return HashMap::new();
-    };
-    match std::fs::read(&file).ok().and_then(|raw| unpack(&raw)) {
-        Some(data) => read_names(&data),
-        None => {
-            log::warn!("names: {} is in a shape this does not read", file.display());
-            HashMap::new()
-        }
+    game_data(build).map(|data| read_names(&data)).unwrap_or_default()
+}
+
+/// How a character looks by default: the model of each form, in order, and
+/// the scene she stands in where it is not her faction's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LookOf {
+    pub models: Vec<String>,
+    pub scene: Option<String>,
+}
+
+/// Type id → looks, from the client's newest copy of the game data.
+pub fn looks(build: &Path) -> HashMap<u32, LookOf> {
+    game_data(build).map(|data| read_looks(&data)).unwrap_or_default()
+}
+
+/// The client's newest copy of the game data, unpacked.
+fn game_data(build: &Path) -> Option<Vec<u8>> {
+    let file = newest(&company_folder(build)?)?;
+    let data = std::fs::read(&file).ok().and_then(|raw| unpack(&raw));
+    if data.is_none() {
+        log::warn!("game data: {} is in a shape this does not read", file.display());
     }
+    data
 }
 
 /// The type id a model's bundle is filed under: after `idMark`
@@ -118,6 +134,52 @@ fn read_names(data: &[u8]) -> HashMap<u32, String> {
         }
     }
     names
+}
+
+/// A character's record starts with her name's key; the looks that follow, up
+/// to the next name's key, are hers. A scan, like `read_names`. Her higher
+/// ranks repeat her id: the first record with a model counts.
+fn read_looks(data: &[u8]) -> HashMap<u32, LookOf> {
+    let (named, keys) = (&showcase().names, &showcase().looks);
+    // A short MessagePack string: its length in the first byte, then itself.
+    let short = |s: &str| [&[0xa0 | s.len() as u8], s.as_bytes()].concat();
+    let (skins, model, scene) = (short(&keys.skins), short(&keys.model), short(&keys.scene));
+    let key = named.key.as_bytes();
+    let mut looks: HashMap<u32, LookOf> = HashMap::new();
+    let mut of: Option<(u32, LookOf)> = None;
+    let mut keep = |of: Option<(u32, LookOf)>| {
+        if let Some((id, look)) = of.filter(|(_, l)| !l.models.is_empty()) {
+            looks.entry(id).or_insert(look);
+        }
+    };
+    // Only the first look of a form is her default one.
+    let (mut wants_model, mut wants_scene) = (false, false);
+    let text = |at: usize| Cursor(&data[at..]).str().map(str::to_owned);
+    for at in 0..data.len() {
+        let here = &data[at..];
+        if here[0] == key[0] && here.starts_with(key) {
+            let digits = &here[key.len()..];
+            let n = digits.iter().take_while(|b| b.is_ascii_digit()).count();
+            keep(of.take());
+            of = std::str::from_utf8(&digits[..n])
+                .ok()
+                .filter(|_| digits[n..].starts_with(named.key_end.as_bytes()))
+                .and_then(|d| Some((d.parse().ok()?, LookOf::default())));
+            (wants_model, wants_scene) = (false, false);
+        }
+        let Some((_, look)) = of.as_mut() else { continue };
+        if here.starts_with(&skins) {
+            (wants_model, wants_scene) = (true, true);
+        } else if wants_model && here.starts_with(&model) {
+            look.models.extend(text(at + model.len()));
+            wants_model = false;
+        } else if wants_scene && here.starts_with(&scene) {
+            look.scene = look.scene.take().or_else(|| text(at + scene.len()));
+            wants_scene = false;
+        }
+    }
+    keep(of);
+    looks
 }
 
 fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
@@ -224,6 +286,38 @@ mod tests {
         assert_eq!(names.len(), 2);
         assert_eq!(names[&100], "Alpha");
         assert_eq!(names[&300], "Gamma");
+    }
+
+    /// Two made-up characters: one with two forms, a second skin that does
+    /// not count and a scene of her own, one with neither. A name's key
+    /// outside a record brings no looks, a higher rank changes none.
+    #[test]
+    fn looks_are_read_from_the_records() {
+        let (n, k) = (&showcase().names, &showcase().looks);
+        let key = |s: &str| [&[0xa0 | s.len() as u8], s.as_bytes()].concat();
+        let name = |id: &str| str(&format!("{}{id}{}", n.key, n.key_end));
+        let skin = |model: &str, scene: Option<&str>| {
+            let scene = scene.map_or(vec![0xc0], str);
+            [key(&k.model), str(model), key(&k.scene), scene].concat()
+        };
+        let form = |skins: &[Vec<u8>]| [key(&k.skins), vec![0x81], skins.concat()].concat();
+        let data = [
+            name("100"),
+            str("Alpha"),
+            name("100"),
+            form(&[skin("1_a", None), skin("1_a_red", Some("Ball"))]),
+            form(&[skin("1_b", Some("Hall"))]),
+            name("100"),
+            form(&[skin("other", None)]),
+            name("200"),
+            form(&[skin("2", None)]),
+        ]
+        .concat();
+        let looks = read_looks(&data);
+        assert_eq!(looks.len(), 2);
+        assert_eq!(looks[&100].models, ["1_a", "1_b"]);
+        assert_eq!(looks[&100].scene.as_deref(), Some("Hall"));
+        assert_eq!(looks[&200], LookOf { models: vec!["2".into()], scene: None });
     }
 
     #[test]
