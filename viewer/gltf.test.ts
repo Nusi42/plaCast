@@ -60,6 +60,25 @@ ok(near(end[0]!, 1) && near(end[3]!, 2), "the last pose has moved one along x");
 const half = posed(pack, pack.motions[1]!.first + 15);
 ok(near(half[0]!, 0.5), "halfway it is halfway");
 
+// Animations too long for the limit are sampled more coarsely, to their end.
+const minutes = new Uint8Array(data);
+minutes.set(bytesOf(new Float32Array([0, 600])), 36);
+const uri = `data:application/octet-stream;base64,${btoa(String.fromCharCode(...minutes))}`;
+const slow = {
+  ...gltf,
+  buffers: [{ byteLength: minutes.length, uri }],
+  animations: [gltf.animations[0], gltf.animations[0]],
+};
+const long = await readGltf(new TextEncoder().encode(JSON.stringify(slow)), decode);
+ok(long.frames <= 2048 && long.frames > 2000, "a long file fills the limit and stays within it");
+for (const m of long.motions.slice(1)) {
+  ok(m.seconds === 600, "a long animation keeps its length");
+  ok(near(posed(long, m.first + m.frames - 1)[0]!, 1), "a long animation keeps its end");
+}
+const many = { ...gltf, animations: Array.from({ length: 2100 }, () => gltf.animations[0]) };
+const crowd = await readGltf(new TextEncoder().encode(JSON.stringify(many)), decode);
+ok(crowd.frames <= 2048, "more animations than poses stay within the limit");
+
 // A picture kept in another file is named as the reason, not read as nothing.
 const outside = {
   ...gltf,

@@ -210,6 +210,9 @@ export async function png(p: Pixels, opaque: boolean): Promise<Uint8Array> {
 
 /** Poses a second: how finely an animation is sampled. */
 const RATE = 30;
+/** The most poses a file is read as, as MAX_POSES in crates/gameart/src/stage.rs.
+ *  Each is one row of a picture, and every card with WebGL 2 takes this height. */
+const MAX_POSES = 2048;
 const SIZES: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const COMPONENTS: Record<number, [number, (d: DataView, at: number) => number, number]> = {
   5120: [1, (d, at) => d.getInt8(at), 127],
@@ -396,7 +399,9 @@ export async function readGltf(
     poses.push(world(new Map()));
     motions.push({ first: 0, frames: 1, seconds: 1, battle: false, name: "Rest" });
   }
-  for (const a of order) {
+  // An animation past the limit would have no pose left to show.
+  const room = MAX_POSES - poses.length;
+  const sampled = order.slice(0, room).map((a) => {
     const channels = (a.channels as Json[]).flatMap((c) => {
       const s = a.samplers[c.sampler];
       if (c.target.node == null || c.target.path === "weights") return [];
@@ -411,16 +416,30 @@ export async function readGltf(
       ];
     });
     const seconds = Math.max(0, ...channels.map((c) => c.input[c.input.length - 1] ?? 0));
-    const frames = Math.max(1, Math.round(seconds * RATE) + 1);
+    return {
+      name: a.name,
+      battle: !idle(a),
+      channels,
+      seconds,
+      frames: Math.round(seconds * RATE) + 1,
+    };
+  });
+  // Too long for the limit: all are sampled more coarsely, none is cut short.
+  if (sampled.reduce((n, a) => n + a.frames, 0) > room) {
+    const rate = (room - sampled.length) / sampled.reduce((n, a) => n + a.seconds, 0);
+    for (const a of sampled) a.frames = Math.floor(a.seconds * rate) + 1;
+  }
+  for (const { name, battle, channels, seconds, frames } of sampled) {
     motions.push({
       first: poses.length,
       frames,
       seconds: Math.max(seconds, 1 / RATE),
-      battle: !idle(a),
-      name: a.name ?? `Animation ${motions.length + 1}`,
+      battle,
+      name: name ?? `Animation ${motions.length + 1}`,
     });
     for (let f = 0; f < frames; f++) {
-      const time = f / RATE;
+      // The last pose is the animation's end, however coarse the steps.
+      const time = frames > 1 ? (seconds * f) / (frames - 1) : 0;
       const moved = new Map<number, { t?: number[]; r?: number[]; s?: number[] }>();
       for (const c of channels) {
         const size = c.path === "rotation" ? 4 : 3;

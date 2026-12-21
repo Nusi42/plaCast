@@ -63,8 +63,9 @@ cubes, no finer than 0.05 mm.
 
 `viewer/gltf.ts` reads a GLB (or a .gltf with its data inside) as a pack:
 each animation sampled at 30 poses a second, idles (by name) first, a mesh
-without a skin moving with its node as a skin of one bone. Parts are named
-after their node.
+without a skin moving with its node as a skin of one bone. A file holds at
+most 2048 poses: longer animations are all sampled more coarsely, and none is
+cut short. Parts are named after their node.
 
 ## Light
 
