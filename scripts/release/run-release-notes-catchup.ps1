@@ -53,6 +53,7 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'version.ps1')
+. (Join-Path $PSScriptRoot 'release-common.ps1')
 $HistoryPath = Join-Path $RepoRoot 'HISTORY.md'
 $PromptMain = Join-Path $RepoRoot 'docs\CREATE-RELEASE-NOTES.md'
 $PromptQuote = Join-Path $RepoRoot 'docs\RELEASE-NOTES-QUOTE.md'
@@ -66,7 +67,7 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
 
 function Test-HasEntry([string]$Version) {
   if (-not (Test-Path $HistoryPath)) { return $false }
-  return [bool](Select-String -Path $HistoryPath -Pattern ('^## v' + [regex]::Escape($Version) + '(\s|$)') -Quiet)
+  return $null -ne (Get-HistoryEntry -HistoryText ([System.IO.File]::ReadAllText($HistoryPath)) -Version $Version)
 }
 
 # Runs Claude with the prompt and the run's context on stdin (a release's

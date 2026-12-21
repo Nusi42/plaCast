@@ -10,6 +10,8 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 gameart = { path = "../../crates/gameart" }
+# A file's name comes from the page in a header, which holds only ASCII.
+percent-encoding = "2"
 # The native save and folder dialogs. Directly rather than through
 # tauri-plugin-dialog, which pins an older rfd than tauri itself allows.
 rfd = "0.18"

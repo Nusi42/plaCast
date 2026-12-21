@@ -8,13 +8,11 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 
 import { checkoutRoot } from "./lib/checkout-role.mjs";
-import { hasCommit, parsePushLines, pushedRange, remoteArg } from "./lib/push-plan.mjs";
+import { pushedRanges, remoteArg } from "./lib/push-plan.mjs";
 
 const root = checkoutRoot(process.cwd());
 const merges = [];
-for (const ref of parsePushLines(fs.readFileSync(0, "utf8"))) {
-  const range = pushedRange(ref, (sha) => hasCommit(root, sha), remoteArg(process.argv));
-  if (range === undefined) continue;
+for (const range of pushedRanges(root, fs.readFileSync(0, "utf8"), remoteArg(process.argv))) {
   const out = execFileSync("git", ["log", "--merges", "--format=%h %s", ...range], {
     cwd: root,
     encoding: "utf8",

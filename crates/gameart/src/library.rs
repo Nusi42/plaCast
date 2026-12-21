@@ -75,6 +75,21 @@ fn numbers(version: &str) -> Option<Vec<u32>> {
     version.split('.').map(|n| n.parse().ok()).collect()
 }
 
+/// What `work` makes of every one of `items`, on several threads at once. A
+/// share whose thread panics is left out.
+fn shared_out<T: Sync, R: Send, C: FromIterator<R>>(
+    items: &[T],
+    work: impl Fn(&T) -> Vec<R> + Sync,
+) -> C {
+    std::thread::scope(|s| {
+        let readers: Vec<_> = items
+            .chunks(items.len().div_ceil(READERS).max(1))
+            .map(|share| s.spawn(|| share.iter().flat_map(&work).collect::<Vec<R>>()))
+            .collect();
+        readers.into_iter().flat_map(|r| r.join().unwrap_or_default()).collect()
+    })
+}
+
 impl Library {
     /// Lists the bundles of the game whose `build` folder this is. Reads the
     /// header of each, so the result is worth keeping ([`Self::is_current`]).
@@ -123,21 +138,10 @@ impl Library {
         let bundles: BTreeMap<String, PathBuf> =
             newest.into_iter().map(|(name, (_, path))| (name, path)).collect();
         let files: Vec<&PathBuf> = bundles.values().collect();
-        let inner = std::thread::scope(|s| {
-            let readers: Vec<_> = files
-                .chunks(files.len().div_ceil(READERS))
-                .map(|share| {
-                    s.spawn(|| {
-                        let named = share.iter().flat_map(|path| {
-                            // One unreadable bundle hides itself, not the rest.
-                            let names = bundle::names(path).unwrap_or_default();
-                            names.into_iter().map(|n| (n.to_ascii_lowercase(), (*path).clone()))
-                        });
-                        named.collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            readers.into_iter().flat_map(|r| r.join().unwrap_or_default()).collect()
+        let inner = shared_out(&files, |path| {
+            // One unreadable bundle hides itself, not the rest.
+            let names = bundle::names(path).unwrap_or_default();
+            names.into_iter().map(|n| (n.to_ascii_lowercase(), (*path).clone())).collect()
         });
         let mut library = Self {
             format: SAVED_FORMAT,
@@ -158,19 +162,9 @@ impl Library {
     fn without_model(&self) -> BTreeSet<String> {
         let named: Vec<&str> =
             self.bundles.keys().map(String::as_str).filter(|n| is_model(n)).collect();
-        std::thread::scope(|s| {
-            let readers: Vec<_> = named
-                .chunks(named.len().div_ceil(READERS).max(1))
-                .map(|share| {
-                    s.spawn(|| {
-                        let empty = share.iter().filter(|n| {
-                            crate::stage::prefabs(self, n).is_ok_and(|found| found.is_empty())
-                        });
-                        empty.map(|n| (*n).to_owned()).collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            readers.into_iter().flat_map(|r| r.join().unwrap_or_default()).collect()
+        shared_out(&named, |n| {
+            let empty = crate::stage::prefabs(self, n).is_ok_and(|found| found.is_empty());
+            empty.then(|| (*n).to_owned()).into_iter().collect()
         })
     }
 

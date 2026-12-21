@@ -22,8 +22,9 @@ import { fileURLToPath } from "node:url";
 
 import { isMaster, originOf } from "./checkout-role.mjs";
 
-/** The remote the master publishes to: its `origin`, the GitHub repository. */
-export const PUBLIC_REMOTE = "origin";
+/** The remote the master publishes to, the GitHub repository; the default of
+ *  scripts/release/publish-release.ps1 too. */
+export const PUBLIC_REMOTE = "github";
 
 /** The branch the master publishes. */
 export const PUBLISH_BRANCH = "main";
@@ -168,6 +169,21 @@ export function pushedRange(ref, known, remote) {
   if (remote !== undefined) range.push(`--remotes=${remote}`);
   if (!NO_OBJECT.test(ref.remoteSha) && known(ref.remoteSha)) range.push(ref.remoteSha);
   return range;
+}
+
+/**
+ * The revision arguments ({@link pushedRange}) of every ref line in git's
+ * pre-push `input` that adds commits.
+ *
+ * @param {string} root
+ * @param {string} input
+ * @param {string} [remote] the configured remote's name
+ * @returns {string[][]}
+ */
+export function pushedRanges(root, input, remote) {
+  return parsePushLines(input)
+    .map((ref) => pushedRange(ref, (sha) => hasCommit(root, sha), remote))
+    .filter((range) => range !== undefined);
 }
 
 /** The option that names the remote a step checks a push to. */

@@ -8,8 +8,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return -- the glTF JSON is untyped by design, see above */
 
 import { type Posed, posed } from "./export.ts";
-import type { Motion, Pack, PackMaterial, PackPart, PackTexture, Span, Vec3 } from "./pack.ts";
-import { crc32, type Placing } from "./print.ts";
+import type { Motion, Pack, PackMaterial, PackPart, PackTexture, Span } from "./pack.ts";
+import { boxOf, crc32, deflate, joined, onBed, type Placing } from "./print.ts";
 
 // The file is read as it comes: its shape is checked where it is used.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a glTF is any JSON a tool wrote; typing every extension would be a schema of its own
@@ -24,6 +24,17 @@ const ELEMENT_ARRAY_BUFFER = 34963;
 const GLB = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
 const BIN_CHUNK = 0x004e4942;
+
+/** Points on the bed (millimetres, z up) as glTF has them: metres, y up. */
+function upright(bed: Float32Array): Float32Array {
+  const out = new Float32Array(bed.length);
+  for (let i = 0; i < bed.length; i += 3) {
+    out[i] = bed[i]! / 1000;
+    out[i + 1] = bed[i + 2]! / 1000;
+    out[i + 2] = -bed[i + 1]! / 1000;
+  }
+  return out;
+}
 
 /** One GLB of `parts` posed and placed as on the bed (`at`), in metres with
  *  y up as glTF has it, and `more` meshes already on the bed (a base). A part
@@ -71,14 +82,7 @@ export function glb(
       count: data.length / size,
       type,
     };
-    if (bounds) {
-      entry.min = [Infinity, Infinity, Infinity];
-      entry.max = [-Infinity, -Infinity, -Infinity];
-      for (let i = 0; i < data.length; i++) {
-        entry.min[i % 3] = Math.min(entry.min[i % 3], data[i]!);
-        entry.max[i % 3] = Math.max(entry.max[i % 3], data[i]!);
-      }
-    }
+    if (bounds && data instanceof Float32Array) [entry.min, entry.max] = boxOf(data);
     json.accessors.push(entry);
     return json.accessors.length - 1;
   };
@@ -104,16 +108,9 @@ export function glb(
     json.scenes[0].nodes.push(json.nodes.length - 1);
   };
 
-  const { scale, shift } = at;
   for (const { part, points, normals, indices } of parts) {
-    const place = new Float32Array(points.length);
-    for (let i = 0; i < points.length; i += 3) {
-      place[i] = (points[i]! * scale + shift[0]) / 1000;
-      place[i + 1] = (points[i + 1]! * scale + shift[2]) / 1000;
-      place[i + 2] = (points[i + 2]! * scale - shift[1]) / 1000;
-    }
     const m = part.material;
-    const attributes: Json = { POSITION: accessor(place, "VEC3", 3, true) };
+    const attributes: Json = { POSITION: accessor(upright(onBed(points, at)), "VEC3", 3, true) };
     if (normals) attributes.NORMAL = accessor(new Float32Array(normals), "VEC3", 3);
     const material: Json = {
       name: part.name,
@@ -141,18 +138,12 @@ export function glb(
     });
   }
   for (const { name, triangles } of more) {
-    const place = new Float32Array(triangles.length);
-    for (let i = 0; i < triangles.length; i += 3) {
-      place[i] = triangles[i]! / 1000;
-      place[i + 1] = triangles[i + 2]! / 1000;
-      place[i + 2] = -triangles[i + 1]! / 1000;
-    }
     json.materials.push({
       name,
       pbrMetallicRoughness: { baseColorFactor: [0.5, 0.5, 0.5, 1], metallicFactor: 0 },
     });
     meshNode(name, {
-      attributes: { POSITION: accessor(place, "VEC3", 3, true) },
+      attributes: { POSITION: accessor(upright(triangles), "VEC3", 3, true) },
       material: json.materials.length - 1,
     });
   }
@@ -194,8 +185,7 @@ export async function png(p: Pixels, opaque: boolean): Promise<Uint8Array> {
     raw.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), y * row + 1);
     if (opaque) for (let x = 0; x < p.width; x++) raw[y * row + 1 + x * 4 + 3] = 255;
   }
-  const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"));
-  const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+  const packed = await deflate(raw, "deflate");
   const head = new DataView(new ArrayBuffer(13));
   head.setUint32(0, p.width);
   head.setUint32(4, p.height);
@@ -210,19 +200,12 @@ export async function png(p: Pixels, opaque: boolean): Promise<Uint8Array> {
     d.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
     return out;
   };
-  const parts = [
+  return joined([
     new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", new Uint8Array(head.buffer)),
     chunk("IDAT", packed),
     chunk("IEND", new Uint8Array()),
-  ];
-  const out = new Uint8Array(parts.reduce((n, c) => n + c.length, 0));
-  let o = 0;
-  for (const c of parts) {
-    out.set(c, o);
-    o += c.length;
-  }
-  return out;
+  ]);
 }
 
 /** Poses a second: how finely an animation is sampled. */
@@ -273,6 +256,14 @@ function compose(t: number[], q: number[], s: number[]): Mat {
   ]);
 }
 
+/** What a `data:` URI holds. A file's name in its place is an error: only the
+ *  one file the user picked is read. */
+function embedded(uri: unknown): Uint8Array {
+  const data = /^data:[^,]*;base64,(.*)$/.exec(typeof uri === "string" ? uri : "");
+  if (!data) throw new Error("this file keeps its data in other files: save it as GLB");
+  return Uint8Array.from(atob(data[1]!), (c) => c.charCodeAt(0));
+}
+
 /** Reads a GLB, or a .gltf with its data inside, as a pack. `decode` turns a
  *  picture's file into its pixels. */
 export async function readGltf(
@@ -292,9 +283,7 @@ export async function readGltf(
   } else json = JSON.parse(new TextDecoder().decode(file));
   const buffers: Uint8Array[] = (json.buffers ?? []).map((b: Json, i: number) => {
     if (b.uri == null && i === 0 && bin) return bin;
-    const data = /^data:[^,]*;base64,(.*)$/.exec(b.uri ?? "");
-    if (!data) throw new Error("this file keeps its data in other files: save it as GLB");
-    return Uint8Array.from(atob(data[1]!), (c) => c.charCodeAt(0));
+    return embedded(b.uri);
   });
   const viewOf = (n: number): Uint8Array => {
     const v = json.bufferViews[n];
@@ -335,10 +324,7 @@ export async function readGltf(
     if (t?.source == null) return null;
     if (!pictureOf.has(t.source)) {
       const image = json.images[t.source];
-      const bytes =
-        image.bufferView != null
-          ? viewOf(image.bufferView)
-          : Uint8Array.from(atob(String(image.uri).split(",")[1] ?? ""), (c) => c.charCodeAt(0));
+      const bytes = image.bufferView != null ? viewOf(image.bufferView) : embedded(image.uri);
       const pixels = await decode(bytes, image.mimeType ?? "image/png");
       const sampler = json.samplers?.[t.sampler] ?? {};
       textures.push({
@@ -553,12 +539,6 @@ export async function readGltf(
     bytes: (span) => new Uint8Array(block.buffer, span.at, span.len),
   };
   const first = posed(pack, 0, () => true);
-  const low: Vec3 = [Infinity, Infinity, Infinity];
-  const high: Vec3 = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < first.length; i++) {
-    low[i % 3] = Math.min(low[i % 3]!, first[i]!);
-    high[i % 3] = Math.max(high[i % 3]!, first[i]!);
-  }
-  if (first.length) pack.bounds = [low, high];
+  if (first.length) pack.bounds = boxOf(first);
   return pack;
 }

@@ -2,13 +2,28 @@
 // up, its front towards -y), an optional base under its feet, a closed solid
 // made of it on request, and the files: STL and 3MF.
 
-export type Vec3 = [number, number, number];
+import type { Vec3 } from "./pack.ts";
 
 /** How the pack's space lands on the bed: a point p goes to
  *  (p.x, -p.z, p.y) × scale + shift. A turn about x: no triangle turns inside
  *  out. */
 export type Placing = { scale: number; shift: Vec3 };
 
+/** The box around `points` (x y z, one after the other): its low and its high
+ *  corner. Endless and inside out where there is no point. */
+export function boxOf(points: Float32Array): [Vec3, Vec3] {
+  const low: Vec3 = [Infinity, Infinity, Infinity];
+  const high: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (let c = 0; c < points.length; c++) {
+    const k = c % 3;
+    low[k] = Math.min(low[k]!, points[c]!);
+    high[k] = Math.max(high[k]!, points[c]!);
+  }
+  return [low, high];
+}
+
+/** Millimetres: how high a base stands. */
+export const BASE_HIGH = 3;
 /** Millimetres the feet sink into the base, so that the two print as one. */
 export const SINK = 0.4;
 /** The share of the height, from the bottom, that counts as the feet: the
@@ -53,7 +68,7 @@ export function onBed(triangles: Float32Array, at: Placing): Float32Array {
 
 /** A round base `diameter` mm wide and `thick` mm high, its top edge bevelled,
  *  standing on z = 0 around the origin. */
-export function base(diameter: number, thick = 3, sides = 96): Float32Array {
+export function base(diameter: number, thick = BASE_HIGH, sides = 96): Float32Array {
   const r = diameter / 2;
   const bevel = Math.min(0.6, thick / 3, r / 4);
   // The outline from the bottom edge up: radius, height.
@@ -98,14 +113,9 @@ const ODD = [0.31, 0.17, 0.23];
  *  it crosses. */
 export function printable(triangles: Float32Array, wall: number): Float32Array {
   const r = wall / 2;
-  const low = [Infinity, Infinity, Infinity];
-  const high = [-Infinity, -Infinity, -Infinity];
-  for (let c = 0; c < triangles.length; c++) {
-    low[c % 3] = Math.min(low[c % 3]!, triangles[c]!);
-    high[c % 3] = Math.max(high[c % 3]!, triangles[c]!);
-  }
   if (!triangles.length) return new Float32Array();
-  const tall = high[2]! - low[2]!;
+  const [low, high] = boxOf(triangles);
+  const tall = high[2] - low[2];
   // Finer than a printer draws is wasted: about what a resin printer's pixel is.
   let step = Math.max(FINEST, Math.min(r / 2, tall / 400));
   const span = (k: number, s: number) => high[k]! - low[k]! + 2 * (r + 3 * s);
@@ -423,12 +433,25 @@ export function crc32(data: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** `data` deflated, as a zip keeps it: the platform's own compression. */
-async function deflate(data: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([data.slice()])
-    .stream()
-    .pipeThrough(new CompressionStream("deflate-raw"));
+/** `data` deflated by the platform's own compression: "deflate-raw" as a zip
+ *  keeps it, "deflate" as a PNG does. */
+export async function deflate(
+  data: Uint8Array,
+  format: "deflate" | "deflate-raw",
+): Promise<Uint8Array> {
+  const stream = new Blob([data.slice()]).stream().pipeThrough(new CompressionStream(format));
   return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/** `parts` one after the other. */
+export function joined(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
 }
 
 /** A zip of `files`, deflated. */
@@ -442,7 +465,7 @@ export async function zip(files: { name: string; data: Uint8Array }[]): Promise<
   for (const { name, data: plain } of files) {
     const n = text.encode(name);
     const crc = crc32(plain);
-    const data = await deflate(plain);
+    const data = await deflate(plain, "deflate-raw");
     const head = new DataView(new ArrayBuffer(30 + n.length));
     head.setUint32(0, 0x04034b50, true);
     head.setUint16(4, 20, true);
@@ -476,11 +499,5 @@ export async function zip(files: { name: string; data: Uint8Array }[]): Promise<
   end.setUint16(10, files.length, true);
   end.setUint32(12, size, true);
   end.setUint32(16, at, true);
-  const out = new Uint8Array(at + size + 22);
-  let o = 0;
-  for (const part of [...local, ...central, new Uint8Array(end.buffer)]) {
-    out.set(part, o);
-    o += part.length;
-  }
-  return out;
+  return joined([...local, ...central, new Uint8Array(end.buffer)]);
 }

@@ -15,8 +15,9 @@ GitHub. A work folder never does.
 It lives once, in `[workspace.package]` of the root `Cargo.toml`. Every crate
 inherits it and the installer takes it from the app's crate;
 `tauri.conf.json` and `package.json` carry none (`npm run check:version`
-fails on a second copy). `Cargo.lock` records it too, and
-`scripts/release/version.ps1` writes both together.
+fails on a second copy). `Cargo.lock` records it too:
+`scripts/release/version.ps1` writes both together, and the same check fails
+when they differ.
 
 Between releases the tree carries `X.Y.Z-dev`. `release:win` ships `X.Y.Z`,
 then bumps to the next `-dev`: patch by default, `-- -Bump minor` or
@@ -28,8 +29,8 @@ reach, set it by hand in `Cargo.toml` (keep `-dev`) and run
 
 `scripts/release/release-win.ps1`, in order:
 
-1. **Preflight**: refuses a dirty tree, a version already tagged, and one
-   already built into `releases/`.
+1. **Preflight**: refuses a dirty tree, a version already tagged, one
+   already built into `releases/`, and one without its `HISTORY.md` entry.
 2. Strips `-dev` from the version.
 3. **Build paths**: `scripts/build-paths.mjs` prints the flags that remap
    this machine's folders out of the binaries (below), set for every compile
@@ -37,8 +38,9 @@ reach, set it by hand in `Cargo.toml` (keep `-dev`) and run
 4. **From zero**: `npm run clean` (`cargo clean`) and `npm ci`. `-NoClean`
    gives that up, for a re-run after a late failure.
 5. **Gates**: the version guard and the commit guard (`check-clean --all`);
-   then, unless answered `n` within five seconds or `-SkipTests`, types,
-   node tests, clippy and the Rust tests.
+   then, unless answered `n` within five seconds or `-SkipTests`,
+   `npm run check`, whole. Its viewer tests need Chromium once
+   (`npx playwright install chromium`).
 6. **Third-party notices**: `scripts/gen-third-party-notices.mjs` writes the
    attributions of every npm runtime package and every crate linked on
    Windows. Generated, never committed; any other build gets an empty
@@ -47,10 +49,11 @@ reach, set it by hand in `Cargo.toml` (keep `-dev`) and run
 7. `npm run build`: the NSIS installer, per user, no elevation.
 8. **Privacy scan** of the program, every file the installer carries and the
    installer.
-9. Copies the installer to `releases/plaCast_X.Y.Z_x64-setup.exe`.
-10. Commits `chore(release): X.Y.Z`, tags it `vX.Y.Z` (local), bumps, commits
-    `chore(release): start N-dev` and writes
-    `releases/plaCast_X.Y.Z.release.json` for publishing.
+9. Copies the installer to `releases/plaCast_X.Y.Z_x64-setup.exe`, unless
+   the tree changed or `HEAD` moved during the build: then nothing is released.
+10. Commits `chore(release): X.Y.Z`, tags it `vX.Y.Z` (local), writes
+    `releases/plaCast_X.Y.Z.release.json` for publishing, bumps and commits
+    `chore(release): start N-dev`.
 
 A failure before the drop puts `Cargo.toml` and `Cargo.lock` back byte for
 byte. `npm run release:win-dev` is the fast loop: it keeps the `-dev`

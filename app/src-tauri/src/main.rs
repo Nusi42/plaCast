@@ -5,6 +5,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use gameart::{ArtError, Library, Pack};
+use percent_encoding::percent_decode;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -133,14 +134,15 @@ async fn read_file(path: PathBuf) -> Result<Response, String> {
 }
 
 /// Saves the request's bytes where the user says. The name to offer is the
-/// `name` header; its ending says the kind of file. Answers where it went, or
-/// None where they cancelled.
+/// `name` header, percent-encoded; its ending says the kind of file. Answers where
+/// it went, or None where they cancelled.
 #[tauri::command]
 async fn save(window: WebviewWindow, request: Request<'_>) -> Result<Option<PathBuf>, String> {
     let InvokeBody::Raw(bytes) = request.body() else { return Err("no file to save".into()) };
-    let name = request.headers().get("name").and_then(|v| v.to_str().ok()).unwrap_or("model.3mf");
-    let kind = Path::new(name).extension().and_then(|e| e.to_str()).unwrap_or("3mf");
-    let dialog = rfd::AsyncFileDialog::new().set_parent(&window).set_file_name(name);
+    let name = request.headers().get("name").ok_or("no name for the file")?;
+    let name = percent_decode(name.as_bytes()).decode_utf8_lossy();
+    let kind = Path::new(&*name).extension().and_then(|e| e.to_str()).unwrap_or("3mf");
+    let dialog = rfd::AsyncFileDialog::new().set_parent(&window).set_file_name(&*name);
     let dialog = dialog.add_filter(kind.to_uppercase(), &[kind]);
     let Some(to) = dialog.save_file().await else { return Ok(None) };
     std::fs::write(to.path(), bytes).map_err(|e| e.to_string())?;

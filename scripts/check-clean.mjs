@@ -16,7 +16,7 @@
 //    file's name or text. The patterns live outside the repository.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   findPrivate,
   loadPatterns,
@@ -40,7 +40,9 @@ const NAMED = new Set([
 const LOCKS = new Set(["Cargo.lock", "package-lock.json"]);
 const MAX = 512 * 1024;
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+/** git's answer as bytes: a staged file may be larger than node's own limit. */
+const gitBytes = (...args) => execFileSync("git", args, { maxBuffer: Infinity });
+const git = (...args) => gitBytes(...args).toString("utf8");
 const patterns = loadPatterns();
 if (!patterns) {
   const looked = patternsPaths().map(patternsLabel).join(", ");
@@ -57,14 +59,16 @@ if (at > 0) {
   }
 } else {
   const all = process.argv.includes("--all");
+  // -z: names as they are; git quotes one that is not plain ASCII otherwise.
   const files = (
     all
-      ? git("ls-files", "-co", "--exclude-standard")
-      : git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
+      ? git("ls-files", "-z", "-co", "--exclude-standard")
+      : git("diff", "-z", "--cached", "--name-only", "--diff-filter=ACMR")
   )
-    .split("\n")
-    .filter(Boolean);
-  const read = (f) => (all ? readFileSync(f) : execFileSync("git", ["show", `:${f}`]));
+    .split("\0")
+    // A tracked file deleted from the folder is still listed.
+    .filter((f) => f !== "" && (!all || existsSync(f)));
+  const read = (f) => (all ? readFileSync(f) : gitBytes("show", `:${f}`));
   for (const file of files) {
     const base = file.split("/").pop();
     problems.push(...privateIn(file, "(file name)").map((p) => `${file} ${p}`));

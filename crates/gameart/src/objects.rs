@@ -24,8 +24,6 @@ pub mod class {
     pub const RECT_TRANSFORM: i32 = 224;
 }
 
-const SCRIPT_CLASS: i32 = 114;
-
 struct Entry {
     at: usize,
     size: usize,
@@ -66,7 +64,7 @@ impl ObjectFile {
         for _ in 0..count {
             let class = r.u32()? as i32;
             r.skip(1 + 2)?;
-            if class == SCRIPT_CLASS {
+            if class == class::SCRIPT {
                 r.skip(16)?;
             }
             r.skip(16)?;

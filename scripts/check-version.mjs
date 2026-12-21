@@ -3,7 +3,7 @@
 // version` in the root Cargo.toml. Every crate inherits it, the installer
 // takes it from the app's crate, and neither tauri.conf.json nor
 // package.json carries one of its own: a second copy is a version that
-// drifts.
+// drifts. Cargo.lock has to record the version; it must be the same one.
 //
 //   node scripts/check-version.mjs   (also `npm run check:version`)
 
@@ -19,20 +19,31 @@ const problems = [];
 const table = (toml, name) =>
   toml.split(new RegExp(`^\\[${name.replace(".", "\\.")}\\]$`, "m"))[1]?.split(/^\[/m)[0] ?? "";
 
-const version = table(read("Cargo.toml"), "workspace.package").match(
-  /^\s*version\s*=\s*"([^"]+)"/m,
-)?.[1];
+/** The string a TOML table sets `key` to; undefined when it sets none. */
+const string = (body, key) => body.match(new RegExp(`^\\s*${key}\\s*=\\s*"([^"]+)"`, "m"))?.[1];
+
+const root = read("Cargo.toml");
+const version = string(table(root, "workspace.package"), "version");
 if (!version) {
   console.error("version guard: no `version` under [workspace.package] in Cargo.toml");
   process.exit(1);
 }
 
-for (const dir of ["app/src-tauri", "crates/gameart"]) {
-  const own = table(read(...dir.split("/"), "Cargo.toml"), "package").match(
-    /^\s*version\s*=\s*"([^"]+)"/m,
-  );
+const members = table(root, "workspace").match(/^\s*members\s*=\s*\[([^\]]*)\]/m)?.[1] ?? "";
+const crates = [...members.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+if (crates.length === 0) problems.push("Cargo.toml lists no workspace members to check");
+const lock = read("Cargo.lock");
+for (const dir of crates) {
+  const crate = table(read(...dir.split("/"), "Cargo.toml"), "package");
+  const own = string(crate, "version");
   if (own)
-    problems.push(`${dir}/Cargo.toml pins version = "${own[1]}": use \`version.workspace = true\``);
+    problems.push(`${dir}/Cargo.toml pins version = "${own}": use \`version.workspace = true\``);
+  const name = string(crate, "name");
+  const locked = lock.match(new RegExp(`^name = "${name}"\\r?\\nversion = "([^"]+)"`, "m"))?.[1];
+  if (locked !== version)
+    problems.push(
+      `Cargo.lock records ${name} ${locked}: run \`cargo update --workspace --offline\``,
+    );
 }
 if (JSON.parse(read("app", "src-tauri", "tauri.conf.json")).version !== undefined) {
   problems.push('app/src-tauri/tauri.conf.json sets "version": remove the key');

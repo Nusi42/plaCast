@@ -5,7 +5,17 @@ import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { isBody, posedParts, triangles } from "../viewer/export.ts";
 import { glb, type Pixels, png, readGltf } from "../viewer/gltf.ts";
-import { base, onBed, placing, printable, SINK, stl, threeMf } from "../viewer/print.ts";
+import {
+  base,
+  BASE_HIGH,
+  boxOf,
+  onBed,
+  placing,
+  printable,
+  SINK,
+  stl,
+  threeMf,
+} from "../viewer/print.ts";
 import { type Pack, type PackPart, readPack } from "../viewer/pack.ts";
 import { boundView, FRONT, Stage, type View } from "../viewer/stage.ts";
 import { styledTips } from "./tip.ts";
@@ -13,8 +23,6 @@ import { styledTips } from "./tip.ts";
 const TURN = { drag: 0.01, tilt: 0.005 };
 const ZOOM = 0.0012;
 const LONGEST_FRAME = 0.1;
-/** Millimetres: how high a base stands. */
-const BASE_HIGH = 3;
 const GAME_KEY = "placast.game";
 const PLAY_ICON =
   '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
@@ -55,6 +63,7 @@ let modelName = "model";
 let playing = true;
 // Counts the reads: an answer that a newer pick overtook is dropped.
 let asked = 0;
+let sceneAsked = 0;
 
 const stage = new Stage(canvas);
 styledTips();
@@ -105,6 +114,8 @@ async function openGame(build: string): Promise<void> {
     localStorage.setItem(GAME_KEY, build);
     models = found.models;
     names = found.names ?? {};
+    sceneAsked++;
+    stage.setScene(null);
     fill(sceneSelect, [["", "None"], ...found.scenes.map((s): [string, string] => [s, s])]);
     showList();
     say(models.length ? "Pick a model on the left." : "No models found in this folder.");
@@ -231,12 +242,7 @@ function posedNow(pack: Pack) {
 function showSize(): void {
   const figure = model ? triangles(posedNow(model)) : new Float32Array();
   if (!figure.length) return void (sizeText.textContent = "");
-  const low = [Infinity, Infinity, Infinity];
-  const high = [-Infinity, -Infinity, -Infinity];
-  for (let c = 0; c < figure.length; c++) {
-    low[c % 3] = Math.min(low[c % 3]!, figure[c]!);
-    high[c % 3] = Math.max(high[c % 3]!, figure[c]!);
-  }
+  const [low, high] = boxOf(figure);
   const [x, y, z] = [0, 1, 2].map((k) => high[k]! - low[k]!);
   const mm = (n: number) => Math.round((n * Number(height.value)) / y!);
   sizeText.textContent = `${mm(x!)} wide, ${mm(z!)} deep, ${height.value} high (mm)`;
@@ -247,10 +253,10 @@ async function exportModel(): Promise<void> {
   const parts = posedNow(model);
   const figure = triangles(parts);
   if (!figure.length) return void say("Nothing solid to export.");
-  const mm = Math.min(1000, Math.max(10, Number(height.value) || 34));
+  const mm = Number(height.value);
   const wide = Number(baseSlider.value) < SMALLEST_BASE ? 0 : Number(baseSlider.value);
   const at = placing(figure, mm, wide ? BASE_HIGH - SINK : 0);
-  const plate = wide ? [{ name: "base", triangles: base(wide, BASE_HIGH) }] : [];
+  const plate = wide ? [{ name: "base", triangles: base(wide) }] : [];
   const kind = format();
   let file: Uint8Array;
   if (kind === "glb") {
@@ -288,12 +294,10 @@ async function exportModel(): Promise<void> {
     `${modelName}-${motion.selectedOptions[0]?.textContent ?? ""}-${Number(frame.value) + 1}.${kind}`
       .replace(/[\s/\\:*?"<>|]+/g, "")
       .toLowerCase();
-  try {
-    const to = await invoke<string | null>("save", file, { headers: { name } });
-    say(to ? `Saved to ${to}` : "");
-  } catch (e) {
-    say(`Not saved: ${message(e)}`);
-  }
+  // A header holds plain ASCII only; `save` turns it back.
+  const headers = { name: encodeURIComponent(name) };
+  const to = await invoke<string | null>("save", file, { headers });
+  say(to ? `Saved to ${to}` : "");
 }
 
 async function openFile(): Promise<void> {
@@ -359,16 +363,18 @@ variant.onchange = () => void loadModel(variant.value);
 motion.onchange = setMotion;
 play.onclick = () => setPlaying(!playing);
 frame.oninput = () => setPlaying(false);
-exportButton.onclick = () => void exportModel();
+exportButton.onclick = () =>
+  void exportModel().catch((e: unknown) => say(`Not saved: ${message(e)}`));
 $<HTMLButtonElement>("open").onclick = () => void openFile();
 sceneSelect.onchange = async () => {
-  if (!sceneSelect.value || !game) return stage.setScene(null);
+  const mine = ++sceneAsked;
+  const name = sceneSelect.value;
+  if (!name || !game) return stage.setScene(null);
   try {
-    stage.setScene(
-      readPack(await invoke<ArrayBuffer>("scene", { build: game, name: sceneSelect.value })),
-    );
+    const bytes = await invoke<ArrayBuffer>("scene", { build: game, name });
+    if (mine === sceneAsked) stage.setScene(readPack(bytes));
   } catch (e) {
-    say(`Scene not readable: ${message(e)}`);
+    if (mine === sceneAsked) say(`Scene not readable: ${message(e)}`);
   }
 };
 $<HTMLButtonElement>("game").onclick = async () => {

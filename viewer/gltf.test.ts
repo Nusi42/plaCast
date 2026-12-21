@@ -60,6 +60,20 @@ ok(near(end[0]!, 1) && near(end[3]!, 2), "the last pose has moved one along x");
 const half = posed(pack, pack.motions[1]!.first + 15);
 ok(near(half[0]!, 0.5), "halfway it is halfway");
 
+// A picture kept in another file is named as the reason, not read as nothing.
+const outside = {
+  ...gltf,
+  images: [{ uri: "skin.png" }],
+  textures: [{ source: 0 }],
+  materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
+  meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+};
+const why = await readGltf(new TextEncoder().encode(JSON.stringify(outside)), decode).then(
+  () => "",
+  (e: unknown) => String(e),
+);
+ok(why.includes("other files"), "a picture in another file is refused by name");
+
 // Out and in again: the same corners, in metres.
 const material = {
   kind: "body",

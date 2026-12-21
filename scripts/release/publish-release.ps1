@@ -24,7 +24,8 @@
     The version to publish (X.Y.Z). Default: the newest manifest in releases/.
 
 .PARAMETER Remote
-    The git remote to push to. Default `github`.
+    The git remote to push to. Default `github`, as PUBLIC_REMOTE in
+    scripts/lib/push-plan.mjs has it (its test holds the two together).
 
 .PARAMETER Branch
     The branch the release commit must be on, and that is pushed. Default `main`.
@@ -69,18 +70,16 @@ if ($Version) {
     if (-not (Test-Path $manifestPath)) { throw "no manifest for $Version at $manifestPath - was it built with npm run release:win?" }
 }
 else {
-    $all = @(Get-ChildItem $releasesDir -Filter "*$ReleaseManifestSuffix" -ErrorAction SilentlyContinue)
-    if (-not $all) { throw "no release manifest in $releasesDir - build one with npm run release:win" }
-    $manifestPath = ($all | Sort-Object { [version](($_.Name -replace '^plaCast_', '') -replace [regex]::Escape($ReleaseManifestSuffix), '') } | Select-Object -Last 1).FullName
+    $newest = Get-ReleasedFiles $releasesDir (Get-ReleaseManifestName '*') | Select-Object -Last 1
+    if (-not $newest) { throw "no release manifest in $releasesDir - build one with npm run release:win" }
+    $manifestPath = $newest.Path
     # release:win copies the installer BEFORE it commits, tags and writes the
     # manifest. A newer installer without a manifest is a run that stopped in
     # between; picking the older manifest would "publish" a release that is
     # already out, find every step done, and report success.
-    $newestManifest = [version]((Split-Path $manifestPath -Leaf) -replace '^plaCast_', '' -replace [regex]::Escape($ReleaseManifestSuffix), '')
-    foreach ($exe in @(Get-ChildItem $releasesDir -Filter 'plaCast_*_x64-setup.exe' -ErrorAction SilentlyContinue)) {
-        if ($exe.Name -match '^plaCast_(\d+\.\d+\.\d+)_x64-setup\.exe$' -and [version]$Matches[1] -gt $newestManifest) {
-            throw "$($exe.Name) has no manifest: npm run release:win stopped before it tagged v$($Matches[1]). Finish that release first, or pass -Version."
-        }
+    $built = Get-ReleasedFiles $releasesDir (Get-InstallerName '*') | Select-Object -Last 1
+    if ($built -and $built.Version -gt $newest.Version) {
+        throw "$(Split-Path $built.Path -Leaf) has no manifest: npm run release:win stopped before it tagged v$($built.Version). Finish that release first, or pass -Version."
     }
 }
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json

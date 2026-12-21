@@ -45,16 +45,28 @@ function Assert-TagFree([string]$Dir, [string]$Tag) {
     if (Get-TagCommit -Dir $Dir -Tag $Tag) { throw "$Tag is already tagged - that version was released." }
 }
 
-# The one spelling of the manifest name; publish-release.ps1 lists manifests
-# by its suffix.
-$ReleaseManifestSuffix = ".release.json"
+# The one spelling of the manifest's file name.
+function Get-ReleaseManifestName([string]$Version) {
+    return "plaCast_${Version}.release.json"
+}
 function Get-ReleaseManifestPath([string]$ReleasesDir, [string]$Version) {
-    return (Join-Path $ReleasesDir ("plaCast_{0}{1}" -f $Version, $ReleaseManifestSuffix))
+    return (Join-Path $ReleasesDir (Get-ReleaseManifestName $Version))
 }
 
 # The one spelling of the installer's file name, as tauri's NSIS bundle names it.
 function Get-InstallerName([string]$Version) {
     return "plaCast_${Version}_x64-setup.exe"
+}
+
+# The files in $Dir that carry a released version (x.y.z) in the name $Pattern
+# spells for the version '*' (`Get-InstallerName '*'`): each with its Version
+# and Path, the oldest version first.
+function Get-ReleasedFiles([string]$Dir, [string]$Pattern) {
+    $name = '^' + [regex]::Escape($Pattern).Replace('\*', '(\d+\.\d+\.\d+)') + '$'
+    Get-ChildItem $Dir -Filter $Pattern -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match $name } |
+        ForEach-Object { [pscustomobject]@{ Version = [version]([regex]::Match($_.Name, $name).Groups[1].Value); Path = $_.FullName } } |
+        Sort-Object Version
 }
 
 # The `## vX.Y.Z` section of a HISTORY.md text, heading included, up to the

@@ -80,7 +80,7 @@ function Read-RunTestsAnswer {
     $run = $true
     try {
         for ($i = 5; $i -gt 0; $i--) {
-            Write-Host -NoNewline "`r  Run the tests (types, node, clippy, Rust)? [Y/n]  Defaulting to Y in $i second(s)... "
+            Write-Host -NoNewline "`r  Run the tests (npm run check)? [Y/n]  Defaulting to Y in $i second(s)... "
             $sliceStart = [DateTime]::Now
             while (([DateTime]::Now - $sliceStart).TotalMilliseconds -lt 1000) {
                 if ([Console]::KeyAvailable) {
@@ -122,6 +122,13 @@ else {
     if (Test-Path $already) {
         throw "v$buildVersion was already built ($already) - publish it (npm run release:publish) or bump the version first"
     }
+    # The installer carries HISTORY.md, and release:publish takes the release
+    # text from the tagged commit: an entry written later is in neither.
+    $history = [System.IO.File]::ReadAllText((Join-Path $root "HISTORY.md"))
+    if (-not (Get-HistoryEntry -HistoryText $history -Version $buildVersion)) {
+        throw "HISTORY.md has no '## v$buildVersion' entry - write it (npm run release-notes:catchup) and commit it first"
+    }
+    $startCommit = [string](& git -C $root rev-parse HEAD)
 }
 
 Write-Host "plaCast $(if ($DevBuild) { 'dev build' } else { 'release' }): $origVersion -> v$buildVersion" -ForegroundColor Green
@@ -161,12 +168,9 @@ try {
     # Phase 2: gates. Static first: a typo fails in seconds.
     Invoke-Gate "Version guard (one version, from Cargo.toml)" { & node scripts\check-version.mjs }
     Invoke-Gate "Commit guard (no game content, no private data)" { & node scripts\check-clean.mjs --all }
-    if ($runTests) {
-        Invoke-Gate "Types" { & npx tsc --noEmit }
-        Invoke-Gate "Node tests" { & node --test "viewer/*.test.ts" "scripts/test/*.test.mjs" }
-        Invoke-Gate "Clippy" { & cargo clippy --all-targets }
-        Invoke-Gate "Rust tests" { & cargo test }
-    }
+    # The one list of checks is `check` in package.json: a check added there
+    # holds a release too.
+    if ($runTests) { Invoke-Gate "npm run check" { & npm run check } }
 
     # Phase 3: what the installer carries beside the program.
     Invoke-Gate "Third-party notices" { & node scripts\gen-third-party-notices.mjs }
@@ -197,6 +201,16 @@ try {
         & node scripts\check-shipped.mjs --target-dir $targetDir @packed
     }
 
+    # The run takes minutes. What was edited or committed meanwhile may be in
+    # the installer or not, so no commit could stand for it.
+    if (-not $DevBuild) {
+        $status = @(& git -C $root status --porcelain)
+        if ($LASTEXITCODE -ne 0) { throw "git status failed" }
+        $changed = @($status | Where-Object { $_ -notmatch '^ M Cargo\.(toml|lock)$' })
+        if ($changed) { throw "the tree changed during the build - nothing was released:`n$($changed -join "`n")" }
+        if ([string](& git -C $root rev-parse HEAD) -ne $startCommit) { throw "HEAD moved during the build - nothing was released" }
+    }
+
     # Phase 6: the drop.
     Write-Step "Artifacts"
     New-Item -ItemType Directory -Force -Path $releasesDir | Out-Null
@@ -218,13 +232,19 @@ catch {
 # ---------------------------------------------------------------------------
 
 if (-not $DevBuild) {
-    # The tree was clean at the start, so `add -u` stages only this run's own
-    # edits: the release commit is the tree the installer was built from.
+    # Only the version files differ from the start (checked before the drop):
+    # the release commit is the tree the installer was built from. It is empty
+    # where the tree carried the version without `-dev`.
     Write-Step "Release commit and tag v$buildVersion"
     Invoke-GitChecked -C $root add -u
-    Invoke-GitChecked -C $root commit -q -m "chore(release): $buildVersion"
+    Invoke-GitChecked -C $root commit -q --allow-empty -m "chore(release): $buildVersion"
     $releaseCommit = [string](& git -C $root rev-parse HEAD)
     Invoke-GitChecked -C $root tag -a "v$buildVersion" $releaseCommit -m "plaCast $buildVersion"
+
+    # The hand-over to publish-release.ps1. Before the bump: the release is
+    # whole here, and a bump that fails must not keep it from being published.
+    [ordered]@{ version = $buildVersion; installer = $installerName; commit = $releaseCommit } |
+        ConvertTo-Json | Set-Content -Path (Get-ReleaseManifestPath $releasesDir $buildVersion) -Encoding ASCII
 
     $next = Get-NextDevVersion -ReleaseVersion $buildVersion -Bump $Bump
     Write-Step "Next development version: $next"
@@ -233,10 +253,6 @@ if (-not $DevBuild) {
     if ($LASTEXITCODE -ne 0) { throw "version guard failed after the bump - fix Cargo.toml by hand" }
     Invoke-GitChecked -C $root add -u
     Invoke-GitChecked -C $root commit -q -m "chore(release): start $next"
-
-    # The hand-over to publish-release.ps1.
-    [ordered]@{ version = $buildVersion; installer = $installerName; commit = $releaseCommit } |
-        ConvertTo-Json | Set-Content -Path (Get-ReleaseManifestPath $releasesDir $buildVersion) -Encoding ASCII
 
     Write-Host "`nBuilt v$buildVersion from $($releaseCommit.Substring(0, 8)). Tree is now $next." -ForegroundColor Green
     Write-Host "Tagged v$buildVersion locally. To put it on GitHub: npm run release:publish" -ForegroundColor Yellow

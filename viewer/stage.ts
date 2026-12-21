@@ -4,11 +4,22 @@
 // (`effects.ts`), and so have the flight of sparks (`sparks.ts`) and the fall of
 // snow (`fall.ts`).
 
-import { EFFECT_MAPS, effectOf, LEAN, type Look, ROWS } from "./effects.ts";
+import { CAPPED, EFFECT_MAPS, effectOf, LEAN, type Look, ROWS } from "./effects.ts";
+import { floats } from "./export.ts";
 import { playOn, poseAt, START, startWith } from "./idles.ts";
 import { chances, CORNER, cross, type Eye, Sparks } from "./sparks.ts";
 import { FALL, fallOf } from "./fall.ts";
-import type { Emitter, Fall, Mood, Pack, PackEffect, PackPart, Span, Vec3 } from "./pack.ts";
+import type {
+  Emitter,
+  Fall,
+  Mood,
+  Pack,
+  PackEffect,
+  PackMaterial,
+  PackPart,
+  Span,
+  Vec3,
+} from "./pack.ts";
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -159,6 +170,25 @@ void main() {
   gl_Position = view * vec4(p, 1);
 }`;
 
+const MAPS = ["map", "normalMap", "metalMap", "lightMap", "layer1", "layer2", "matCap"] as const;
+type MapName = (typeof MAPS)[number];
+/** The place of a picture among a part's `maps`. */
+const placeOfMap = (name: MapName) => MAPS.indexOf(name);
+
+/** A material's pictures in the order of `MAPS`. */
+function mapsOf(m: PackMaterial): (number | null)[] {
+  const named: Record<MapName, number | null> = {
+    map: m.map,
+    normalMap: m.normalMap,
+    metalMap: m.metalMap,
+    lightMap: m.lightMap,
+    layer1: m.layers[0],
+    layer2: m.layers[1],
+    matCap: m.matCap?.map ?? null,
+  };
+  return MAPS.map((name) => named[name]);
+}
+
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 at;
@@ -166,7 +196,7 @@ in vec3 facing;
 in vec4 tint;
 in vec2 where;
 in vec2 lit;
-uniform sampler2D map, normalMap, metalMap, lightMap, layer1, layer2, matCap;
+uniform sampler2D ${MAPS.join(", ")};
 uniform highp sampler2DShadow shadow;
 uniform mat4 fromLight;
 uniform float shadowStep;
@@ -186,14 +216,8 @@ uniform float lampWave[${LAMPS}];
 uniform vec3 glow;
 uniform vec3 glowColor[3];
 // Whether a body has a sheen; its colour, and what the lit surface is multiplied by under it.
-uniform bool capped;
+uniform bool hasCap;
 uniform vec4 capColor;
-// The eye's tilt, as its cosine and sine: what turns a normal into the eye's.
-// A vec2, as the vertex shaders that link with this one declare it
-// (viewer/fall.ts): a uniform's type must match across the stages.
-uniform vec2 tilt;
-// -1 for a mirror's eye, which sees heights upside down; 1 otherwise.
-uniform float flip;
 uniform vec3 fogColor;
 uniform vec2 fogRange;
 out vec4 result;
@@ -236,6 +260,7 @@ vec3 litBy(vec3 l, vec3 n, vec3 v, vec3 base, vec3 shine, float metal, float pow
   return d * (base * (1.0 - 0.75 * metal) + shine * min(s, 6.0));
 }
 
+${CAPPED}
 ${LEAN}
 // The normal the body was lit with.
 vec3 shaded;
@@ -277,12 +302,7 @@ void main() {
   vec4 c = has.x ? texture(map, where) : vec4(1);
   if (kind == BODY) {
     vec3 lit = body(c.rgb * color.rgb);
-    if (capped) {
-      // The eye looks down by its tilt; the sheen's picture is placed by
-      // where the normal points as the eye sees it.
-      vec2 seen = vec2(shaded.x, tilt.x * flip * shaded.y - tilt.y * shaded.z);
-      lit = lit * capColor.a + texture(matCap, seen * 0.5 + 0.5).r * capColor.rgb;
-    }
+    if (hasCap) lit = lit * capColor.a + texture(matCap, capped(shaded)).r * capColor.rgb;
     result = vec4(lit + given(c.a), 1);
     return;
   }
@@ -313,7 +333,6 @@ void main() {
   result = vec4(c.rgb * a, a);
 }`;
 
-const MAPS = ["map", "normalMap", "metalMap", "lightMap", "layer1", "layer2", "matCap"] as const;
 /** Every picture the shaders read, each at the unit of its place here. */
 const UNITS = [...MAPS, "poses", "shadow"] as const;
 const EFFECT_UNITS = [...EFFECT_MAPS, "poses", "mirror"] as const;
@@ -412,12 +431,6 @@ type Loaded = {
   textures: (WebGLTexture | null)[];
   free: () => void;
 };
-
-/** A run of the pack's block as numbers. */
-function floats(pack: Pack, span: Span): Float32Array<ArrayBuffer> {
-  const { buffer, byteOffset, byteLength } = pack.bytes(span);
-  return new Float32Array(buffer, byteOffset, byteLength / Float32Array.BYTES_PER_ELEMENT);
-}
 
 /** Column by column, as WebGL reads it. */
 function multiply(a: number[], b: number[]): number[] {
@@ -639,16 +652,7 @@ export class Stage {
         shape,
         count: of.indices.len / 4,
         poses: of.skin && poses.get(of.skin.matrices.at)!,
-        maps: (
-          m.effect?.maps ?? [
-            m.map,
-            m.normalMap,
-            m.metalMap,
-            m.lightMap,
-            ...m.layers,
-            m.matCap?.map ?? null,
-          ]
-        ).map(map),
+        maps: (m.effect?.maps ?? mapsOf(m)).map(map),
       };
     });
     const through = (p: Piece) => SEE_THROUGH.includes(p.of.material.kind);
@@ -963,8 +967,7 @@ export class Stage {
     const { from, view } = eye;
     gl.uniformMatrix4fv(this.uniform("view"), false, view);
     gl.uniform3fv(this.uniform("eye"), from);
-    gl.uniform2f(this.uniform("tilt"), Math.cos(eye.tilt), Math.sin(eye.tilt));
-    gl.uniform1f(this.uniform("flip"), eye.mirror ? -1 : 1);
+    this.setTilt(eye, this.body.at);
     gl.uniform3fv(this.uniform("ambient"), mood.ambient.flat());
     const lights = Array.from({ length: LIGHTS }, (_, i) => mood.lights[i]);
     gl.uniform3fv(
@@ -1085,7 +1088,7 @@ export class Stage {
       const { program, at } = made;
       gl.useProgram(program);
       gl.uniform2f(at("turn"), Math.cos(turn), Math.sin(turn));
-      gl.uniform2f(at("tilt"), Math.cos(tilt), Math.sin(tilt));
+      this.setTilt(eye, at);
       gl.uniformMatrix4fv(at("view"), false, eye.view);
       gl.uniform3fv(at("eye"), eye.from);
       gl.uniform1f(at("time"), this.time);
@@ -1096,7 +1099,7 @@ export class Stage {
         this.drawSparks(loaded, p, { turn, tilt }, at);
         continue;
       }
-      gl.activeTexture(gl.TEXTURE0 + EFFECT_MAPS.length);
+      gl.activeTexture(gl.TEXTURE0 + EFFECT_UNITS.indexOf("poses"));
       gl.bindTexture(gl.TEXTURE_2D, p.poses);
       if (effect.look === "ice") {
         gl.activeTexture(gl.TEXTURE0 + EFFECT_UNITS.indexOf("mirror"));
@@ -1185,6 +1188,12 @@ export class Stage {
     );
   }
 
+  /** Tells a program how the eye is tilted (`CAPPED`). */
+  private setTilt({ tilt, mirror }: Eyed, at: Program["at"]): void {
+    this.gl.uniform2f(at("tilt"), Math.cos(tilt), Math.sin(tilt));
+    this.gl.uniform1f(at("flip"), mirror ? -1 : 1);
+  }
+
   /** Tells a program which two poses to draw, and how far between them. */
   private setPose(loaded: Loaded, at: Program["at"]): void {
     const { from, to, between } = this.poseOf(loaded.pack);
@@ -1235,7 +1244,7 @@ export class Stage {
       );
       if (m.glow) gl.uniform3fv(this.uniform("glowColor"), m.glow.colors.flat());
       const cap = m.matCap;
-      gl.uniform1i(this.uniform("capped"), cap && p.maps[6] ? 1 : 0);
+      gl.uniform1i(this.uniform("hasCap"), cap && p.maps[placeOfMap("matCap")] ? 1 : 0);
       gl.uniform4f(this.uniform("capColor"), ...(cap?.color ?? [0, 0, 0]), cap?.surface ?? 0);
       const fog = m.fog ? mood?.fog : null;
       gl.uniform2f(this.uniform("fogRange"), fog?.start ?? 0, fog?.end ?? 0);

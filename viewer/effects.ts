@@ -100,6 +100,17 @@ vec3 dent(vec4 s) {
   return vec3(t, sqrt(max(0.05, 1.0 - dot(t, t))));
 }`;
 
+/** Where a sheen's picture is read, for the body's shader and for this one. */
+export const CAPPED = `
+// The eye's tilt, as its cosine and sine: what turns a normal into the eye's.
+// A vec2, as the vertex shaders that link with this one declare it
+// (viewer/fall.ts): a uniform's type must match across the stages.
+uniform vec2 tilt;
+// -1 for a mirror's eye, which sees heights upside down; 1 otherwise.
+uniform float flip;
+// The place in a picture of light for the way v: its middle is towards the eye.
+vec2 capped(vec3 v) { return vec2(v.x, tilt.x * flip * v.y - tilt.y * v.z) * 0.5 + 0.5; }`;
+
 /** What every look is written with, and the looks. */
 export const EFFECTS = `#version 300 es
 precision highp float;
@@ -109,11 +120,10 @@ in vec4 tint;
 in vec2 where;
 in vec2 lit;
 in vec2 more;
-uniform sampler2D first, second, third, fourth, fifth;
+uniform sampler2D ${EFFECT_MAPS.join(", ")};
 uniform bvec4 on;
 uniform vec4 n[${ROWS}];
 uniform float time;
-uniform vec2 tilt;
 uniform vec3 eye;
 uniform bool solid;
 // What the scene looks like from under the ice, and how large that picture is.
@@ -126,8 +136,7 @@ vec2 put(vec2 p, vec4 place) { return p * place.xy + place.zw; }
 float safe(float x) { return (x < 0.0 ? -1.0 : 1.0) * max(abs(x), 0.0001); }
 float sat(float x) { return clamp(x, 0.0, 1.0); }
 
-// The place in a picture of light for the way v: its middle is towards the eye.
-vec2 capped(vec3 v) { return vec2(v.x, v.y * tilt.x - v.z * tilt.y) * 0.5 + 0.5; }
+${CAPPED}
 vec3 toEye() { return normalize(eye - at); }
 ${LEAN}
 // Where the surface faces: nowhere, for a mesh that does not say.

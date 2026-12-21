@@ -38,8 +38,8 @@ no-merge check and `npm run check`. The maintainer keeps more checkouts:
 - **The master** is the only checkout that publishes. It is marked by
   `PLACAST_CHECKOUT_ROLE=master` in its gitignored `.env.local`
   (`npm run guard-master` writes it and turns the hooks on). It pushes only
-  `main` and release tags (`v<semver>`) to its `origin`, GitHub:
-  `git push origin main`. It builds nothing then: every pushed commit must
+  `main` and release tags (`v<semver>`) to its remote `github`:
+  `git push github main`. It builds nothing then: every pushed commit must
   carry the public identity (`scripts/lib/identity.mjs`) and a message by the
   rule, no merge commit, and every tracked file passes the content guard.
 - **A work folder**'s `origin` is the master's path, with a push URL that

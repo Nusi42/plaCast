@@ -162,12 +162,32 @@ const crates = cargoCrates(join(ROOT, "Cargo.toml"), ["x86_64-pc-windows-msvc"])
 // so only that text is owed. "AND" means every part applies.
 const PREFERRED = ["MIT", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC"];
 function chosenLicenses(expr) {
-  const alternatives = String(expr)
-    .replace(/[()]/g, "")
-    .split(/\s+OR\s+|\//)
-    .map((x) => x.trim());
-  const pick = PREFERRED.find((id) => alternatives.includes(id)) ?? alternatives[0];
-  return pick.split(/\s+AND\s+/).map((x) => x.trim());
+  // The old way to write OR is a slash.
+  const words = String(expr).match(/[()/]|[^\s()/]+/g) ?? [];
+  return chosen(words.map((w) => (w === "/" ? "OR" : w)));
+}
+/** The words between each `word` that stands outside parentheses. */
+function splitAt(words, word) {
+  const parts = [[]];
+  let depth = 0;
+  for (const w of words) {
+    if (w === "(") depth++;
+    if (w === ")") depth--;
+    if (depth === 0 && w === word) parts.push([]);
+    else parts.at(-1).push(w);
+  }
+  return parts;
+}
+function chosen(words) {
+  // AND binds tighter than OR, so OR splits first.
+  const any = splitAt(words, "OR");
+  if (any.length > 1) {
+    const pick = PREFERRED.find((id) => any.some((a) => a.join(" ") === id));
+    return pick ? [pick] : chosen(any[0]);
+  }
+  const every = splitAt(words, "AND");
+  if (every.length > 1) return every.flatMap(chosen);
+  return words[0] === "(" ? chosen(words.slice(1, -1)) : [words.join(" ")];
 }
 const used = new Set();
 for (const r of [...npm, ...crates]) for (const id of chosenLicenses(r.license)) used.add(id);
@@ -195,7 +215,7 @@ ${table(crates)}
 3. License texts
 ${"-".repeat(72)}
 Software offered under a choice of licenses is used under the first of
-MIT, Apache-2.0, BSD-3-Clause, BSD-2-Clause or ISC that it offers; that is the
+${PREFERRED.slice(0, -1).join(", ")} or ${PREFERRED.at(-1)} that it offers; that is the
 text reproduced here.
 
 ${licenses.text}`;

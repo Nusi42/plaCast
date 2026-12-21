@@ -10,7 +10,7 @@
     "build": "tauri build",
     "vite": "vite --port 1430 --strictPort",
     "vite:build": "vite build",
-    "check": "node scripts/check-version.mjs && tsc --noEmit && eslint . && node --test \"viewer/*.test.ts\" \"scripts/test/*.test.mjs\" && cargo clippy --all-targets && cargo test && playwright test && node scripts/check-clean.mjs --all",
+    "check": "npm run check:version && tsc --noEmit && npm run lint && node --test \"viewer/*.test.ts\" \"scripts/test/*.test.mjs\" && cargo clippy --all-targets && cargo test && npm run test:view && npm run check:clean",
     "lint": "eslint .",
     "test:view": "playwright test",
     "check:clean": "node scripts/check-clean.mjs --all",

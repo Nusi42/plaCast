@@ -15,7 +15,7 @@ import fs from "node:fs";
 import { checkoutRoot } from "./lib/checkout-role.mjs";
 import { commitMessageProblems, messageText } from "./lib/commit-message.mjs";
 import { COMMIT_IDENTITY } from "./lib/identity.mjs";
-import { hasCommit, parsePushLines, pushedRange, remoteArg } from "./lib/push-plan.mjs";
+import { pushedRanges, remoteArg } from "./lib/push-plan.mjs";
 
 /** Separates the commits in the `git log` output read by {@link pushedProblems}. */
 const COMMIT_MARK = "\u0001";
@@ -33,9 +33,7 @@ const PUBLIC = `${COMMIT_IDENTITY.name} <${COMMIT_IDENTITY.email}>`;
  */
 function pushedProblems(root, input, remote) {
   const found = [];
-  for (const ref of parsePushLines(input)) {
-    const range = pushedRange(ref, (sha) => hasCommit(root, sha), remote);
-    if (range === undefined) continue;
+  for (const range of pushedRanges(root, input, remote)) {
     const log = execFileSync(
       "git",
       ["log", `--format=${COMMIT_MARK}%h%n%an <%ae>%n%cn <%ce>%n%B`, ...range],
