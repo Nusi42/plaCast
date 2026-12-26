@@ -21,6 +21,7 @@ pub mod class {
     pub const ASSET_BUNDLE: i32 = 142;
     pub const PARTICLE_SYSTEM: i32 = 198;
     pub const PARTICLE_SYSTEM_RENDERER: i32 = 199;
+    pub const SPRITE: i32 = 213;
     pub const RECT_TRANSFORM: i32 = 224;
 }
 

@@ -20,14 +20,16 @@ mod pack;
 mod read;
 mod showcase;
 mod sparks;
+mod sprites;
 mod stage;
 mod value;
 
 pub use install::{find_game, is_game};
-pub use library::Library;
+pub use library::{bundle_files, Library};
 pub use names::{looks, names, type_id, LookOf};
 pub use pack::{Material, Pack, Part};
 pub use showcase::{showcase, Draw, Look, Showcase};
+pub use sprites::{sprites, Sprite};
 pub use stage::{champion, champion_in, prefabs, scene};
 
 #[derive(Debug, thiserror::Error)]

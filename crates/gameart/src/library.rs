@@ -90,53 +90,59 @@ fn shared_out<T: Sync, R: Send, C: FromIterator<R>>(
     })
 }
 
+/// The newest file with content of each bundle `wanted` names, by its name
+/// (lower case, no version): folder names and dates alone, nothing opened.
+pub fn bundle_files(build: &Path, wanted: impl Fn(&str) -> bool) -> BTreeMap<String, PathBuf> {
+    let [downloads, base] = roots(build);
+    let mut newest: BTreeMap<String, (Age, PathBuf)> = BTreeMap::new();
+    let mut offer = |name: &str, version: Vec<u32>, file: PathBuf| {
+        let Ok(meta) = file.metadata() else { return };
+        if meta.len() == 0 {
+            return;
+        }
+        let age = (version, meta.modified().ok());
+        let at = newest.entry(name.to_ascii_lowercase());
+        let held = at.or_insert_with(|| (age.clone(), file.clone()));
+        if age > held.0 {
+            *held = (age, file);
+        }
+    };
+    let asked = |name: &str| wanted(&name.to_ascii_lowercase());
+    for (folder, path) in folders(&downloads) {
+        let Some((name, version)) = versioned(&folder).filter(|(n, _)| asked(n)) else { continue };
+        for (_, content) in folders(&path) {
+            offer(name, version.clone(), content.join(DOWNLOAD_FILE));
+        }
+    }
+    for (name, path) in folders(&base).filter(|(n, _)| asked(n)) {
+        for (version, path) in folders(&path) {
+            let Some(version) = numbers(&version) else { continue };
+            for file in folders(&path).flat_map(|(_, p)| folders(&p)).flat_map(|(_, p)| {
+                if p.is_dir() {
+                    folders(&p).map(|f| f.1).collect()
+                } else {
+                    vec![p]
+                }
+            }) {
+                if file.extension().is_some_and(|e| e == BASE_EXTENSION) {
+                    offer(&name, version.clone(), file);
+                }
+            }
+        }
+    }
+    newest.into_iter().map(|(name, (_, path))| (name, path)).collect()
+}
+
 impl Library {
     /// Lists the bundles of the game whose `build` folder this is. Reads the
     /// header of each, so the result is worth keeping ([`Self::is_current`]).
     pub fn scan(build: &Path) -> Result<Self> {
         // Before the listing: a folder added meanwhile makes it out of date.
         let stamp = stamp(build);
-        let [downloads, base] = roots(build);
-        let mut newest: BTreeMap<String, (Age, PathBuf)> = BTreeMap::new();
-        let mut offer = |name: &str, version: Vec<u32>, file: PathBuf| {
-            let Ok(meta) = file.metadata() else { return };
-            if meta.len() == 0 {
-                return;
-            }
-            let age = (version, meta.modified().ok());
-            let at = newest.entry(name.to_ascii_lowercase());
-            let held = at.or_insert_with(|| (age.clone(), file.clone()));
-            if age > held.0 {
-                *held = (age, file);
-            }
-        };
-        for (folder, path) in folders(&downloads) {
-            let Some((name, version)) = versioned(&folder) else { continue };
-            for (_, content) in folders(&path) {
-                offer(name, version.clone(), content.join(DOWNLOAD_FILE));
-            }
-        }
-        for (name, path) in folders(&base) {
-            for (version, path) in folders(&path) {
-                let Some(version) = numbers(&version) else { continue };
-                for file in folders(&path).flat_map(|(_, p)| folders(&p)).flat_map(|(_, p)| {
-                    if p.is_dir() {
-                        folders(&p).map(|f| f.1).collect()
-                    } else {
-                        vec![p]
-                    }
-                }) {
-                    if file.extension().is_some_and(|e| e == BASE_EXTENSION) {
-                        offer(&name, version.clone(), file);
-                    }
-                }
-            }
-        }
-        if newest.is_empty() {
+        let bundles = bundle_files(build, |_| true);
+        if bundles.is_empty() {
             return Err(ArtError::Missing("game files"));
         }
-        let bundles: BTreeMap<String, PathBuf> =
-            newest.into_iter().map(|(name, (_, path))| (name, path)).collect();
         let files: Vec<&PathBuf> = bundles.values().collect();
         let inner = shared_out(&files, |path| {
             // One unreadable bundle hides itself, not the rest.

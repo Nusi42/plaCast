@@ -106,6 +106,14 @@ cut short. Parts are named after their node.
 - **Water and glass** bend a photographed room that the game hands its
   shaders while it runs. `beyond` in `effects.ts` stands in.
 
+## Flat pictures
+
+`sprites.rs` cuts the sprites of one bundle out of the sheets they are packed
+on, by the path the game files them under. `bundle_files` finds the newest file
+of each bundle by its name, without opening any. The view does not use them;
+an app that shows characters may. `--example sprites -- <bundle> <folder>`
+writes them as raw pixels.
+
 ## After a game update
 
 `cargo run --release -p gameart --example sweep` reads every model and scene
