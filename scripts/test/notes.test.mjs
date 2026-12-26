@@ -9,7 +9,10 @@ const SOURCE = new URL("../../crates/gameart/showcase.json", import.meta.url);
 test("every note of showcase.json is found in the file as it is, and none once stripped", () => {
   const text = readFileSync(SOURCE, "utf8");
   const notes = noteTexts(JSON.parse(text));
-  assert.deepEqual(notesIn(Buffer.from(text), notes), notes.map((n) => n.key));
+  assert.deepEqual(
+    notesIn(Buffer.from(text), notes),
+    notes.map((n) => n.key),
+  );
   const stripped = JSON.stringify(
     JSON.parse(text, (key, value) => (/^_[^_]/.test(key) ? undefined : value)),
   );
