@@ -15,8 +15,8 @@ steps, what you expected and what happened, and how serious you think it is.
 Never attach files of a game; describe them, or make a small file of your own
 that shows the problem.
 
-You will get an answer within a week. Once the problem is fixed, the fix ships
-in a release with a short note, and you are named as the finder if you wish.
+Once the problem is fixed, the fix ships in a release with a short note, and
+you are named as the finder if you wish.
 
 ## What is covered
 
