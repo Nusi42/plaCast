@@ -30,7 +30,8 @@ run.
    bone matrices. A clip turns a bone by a quaternion or by degrees in one of
    six orders (`clip.rs`). What is parked deep under the ground does not count
    for the room the view makes. Every word of the game this goes by is in
-   `showcase.json`; its `_comment` keys say what each is for.
+   `showcase.json`; its `_comment` keys say what each is for
+   (notes: `build.rs` strips them, and a release checks that none shipped).
 4. **The pack.** `pack.rs` writes one JSON header and one block of bytes;
    `viewer/pack.ts` reads it. Pictures stay in the compressed form the game
    stores, which is the form a graphics card takes. The two files change

@@ -17,6 +17,9 @@ thiserror = "2"
 # reads that in Rust. Also brings the BC decoder it needs.
 texture2ddecoder = "0.1"
 
+[build-dependencies]
+serde_json = "1"
+
 # Clippy is a gate. Each allow is a judgement made once here: the reading
 # code walks several fixed-size arrays at one index, takes flat argument
 # lists at its entry points and branches on a divisor before it divides.

@@ -47,8 +47,10 @@ reach, set it by hand in `Cargo.toml` (keep `-dev`) and run
    stand-in from `app/src-tauri/build.rs`, and the release refuses an empty
    one.
 7. `npm run build`: the NSIS installer, per user, no elevation.
-8. **Privacy scan** of the program, every file the installer carries and the
-   installer.
+8. **Notes check**: `scripts/check-notes.mjs` finds none of the notes of
+   `crates/gameart/showcase.json` in the program (`build.rs` there strips
+   them). Then the **privacy scan** of the program, every file the installer
+   carries and the installer.
 9. Copies the installer to `releases/plaCast_X.Y.Z_x64-setup.exe`, unless
    the tree changed or `HEAD` moved during the build: then nothing is released.
 10. Commits `chore(release): X.Y.Z`, tags it `vX.Y.Z` (local), writes

@@ -1,13 +1,14 @@
 //! What this crate needs to know of the game's own names: material
 //! properties, shaders, words in clip names. All of it is in `showcase.json`
 //! beside this crate, which says in its `_comment` keys what each is for and
-//! how it was found. Keys starting `_` are notes and never read.
+//! how it was found. Keys starting `_` are notes and never ship.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const JSON: &str = include_str!("../showcase.json");
+/// Without the notes (`build.rs`).
+const JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/showcase.json"));
 
 /// The words, read once.
 pub fn showcase() -> &'static Showcase {

@@ -193,6 +193,7 @@ try {
     $exe = Get-ChildItem (Join-Path $targetDir "release") -Filter "*.exe" |
         Where-Object { $_.BaseName -ieq "placast" } | Select-Object -First 1
     if (-not $exe) { throw "the built program is not in $targetDir\release" }
+    Invoke-Gate "Notes check (showcase.json ships without its notes)" { & node scripts\check-notes.mjs $exe.FullName }
     $conf = Get-Content (Join-Path $appDir "tauri.conf.json") -Raw | ConvertFrom-Json
     $packed = @($exe.FullName) +
         @($conf.bundle.resources.PSObject.Properties.Name | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $appDir $_)) }) +
