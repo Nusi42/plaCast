@@ -30,7 +30,7 @@ The commit-msg hook (`scripts/check-commit-msg.mjs`, rule in
 
 `main` is a straight line: branches are combined by rebasing onto `main` and
 a fast-forward, never with a merge commit. GitHub's ruleset on `main` refuses
-a force push, a deletion and a merge commit, for everyone.
+a force push, a deletion and a merge commit; only the maintainer can bypass it.
 
 A contributor's clone is **plain**: its pushes run the pre-push hook's
 no-merge check and `npm run check`. The maintainer keeps more checkouts:
