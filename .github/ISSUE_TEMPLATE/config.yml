@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/Nusi42/plaCast/discussions
+    about: Ask how something works, or share how you use plaCast.
+  - name: Security problem
+    url: https://github.com/Nusi42/plaCast/security/advisories/new
+    about: Please report security problems privately, not as an issue.
